@@ -51,7 +51,7 @@ $Rules = @(
 
 $BlockedPaths = @(
   '(^|/)\.env($|\.)', '\.deployments\.json$', 'local\.settings\.json$', '(^|/)config/local\.json$',
-  '\.(pem|pfx|p12|key)$', 'ProductosCC', '(^|/)Skill\.txt$', '(^|/)\.local/', '(^|/)private/', '\.local$'
+  '\.(pem|pfx|p12|key)$', '(^|/)Productos[^/]*\.csv$', '(^|/)Skill\.txt$', '(^|/)\.local/', '(^|/)private/', '\.local$'
 )
 
 # Las reglas se precompilan: con más de 15 patrones la caché estática de .NET los recompilaría en cada línea.
@@ -253,7 +253,7 @@ function Invoke-SelfTest {
     $ok = if ($c.Expect) { $hits -contains $c.Expect } else { $hits.Count -eq 0 }
     if (-not $ok) { $fail++; Write-Host "FALLA: esperaba '$($c.Expect)', obtuvo '$($hits -join ',')'" -ForegroundColor Red }
   }
-  foreach ($p in 'rayfin/.env', 'rayfin/.deployments.json', 'config/local.json', 'data/ProductosCC.csv', 'Skill.txt') {
+  foreach ($p in 'rayfin/.env', 'rayfin/.deployments.json', 'config/local.json', 'data/Productos.csv', 'Skill.txt') {
     if (-not (Test-BlockedPath $p)) { $fail++; Write-Host "FALLA: '$p' deberia estar bloqueado" -ForegroundColor Red }
   }
   if (Test-BlockedPath 'config/environment.sample.json') { $fail++; Write-Host 'FALLA: el sample no debe bloquearse' -ForegroundColor Red }

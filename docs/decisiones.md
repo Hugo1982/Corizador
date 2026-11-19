@@ -115,3 +115,12 @@ La transcripción de referencia se hizo a mano; los modelos se llamaron con Micr
 - **Búsqueda híbrida.** Los candidatos del SQL se unen con los más cercanos por vector y el modelo elige entre todos. Las medidas siguen resolviéndose con SQL y tolerancias porque los vectores distinguen mal los números. La validación del SKU y la revisión humana no cambian, y un interruptor permite volver a la búsqueda actual.
 - **Antes de construirlo.** Evaluar con listas representativas (el conjunto sintético ya pasa 44/44 y no mostraría mejora). Solo se implementa si mejora la precisión.
 - **A validar.** Que el esquema de Rayfin admita una columna vectorial (si no, se crea por script), que `ctx.sql` solo corre en la Function desplegada, el límite de dimensiones del tipo `VECTOR` y la doble consulta (base de datos y Lakehouse) para traer los atributos.
+
+## 008. Revisión previa a la publicación
+
+**Decisión:** el repositorio se hace público solo después de una revisión final y con aprobación explícita de quien lo mantiene.
+
+- **Escáner.** `tools/scan-sensitive.ps1 -All -History` sobre el árbol y todo el historial, con la lista local de bloqueo. Resultado: limpio. La autoprueba del escáner también pasa y el flujo de GitHub Actions repite las reglas genéricas.
+- **Capturas.** Las capturas de la app mostraban el alias real de quien inició sesión. Se reemplazó por `demo` en las seis imágenes y no queda ningún identificador de persona en ellas. Los datos que se ven son del catálogo sintético (`DEMO-xxxxxx`).
+- **Patrones de archivos.** `.gitignore` y el escáner bloquean `Productos*.csv` y `Skill.txt`, sin nombres propios de ningún cliente.
+- **Licencia.** MIT en la raíz. `cotizador-app/` conserva la licencia MIT de la plantilla de Rayfin.

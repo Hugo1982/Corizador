@@ -1,7 +1,7 @@
 # Cotizador con IA sobre Microsoft Fabric (Fabric App + Foundry)
 
 > **Datos de demostración.** Este repositorio no contiene datos reales de ningún cliente ni identificadores de ningún ambiente.
-> **Estado: en construcción** (Fabric Apps y Rayfin están en vista previa pública).
+> **Estado: demostración.** Fabric Apps y Rayfin están en vista previa pública y pueden cambiar. Proyecto de ejemplo, sin garantía ni soporte.
 
 Demo de un agente de cotizaciones para una distribuidora de ferretería y materiales. El vendedor sube una foto o un PDF con una lista de productos escrita a mano o por un proveedor. Un modelo de Azure AI Foundry extrae las líneas, la app busca el SKU más próximo en un catálogo que vive en un Lakehouse de Fabric y guarda el resultado en una tabla de cotizaciones.
 
@@ -158,6 +158,10 @@ Qué no se versiona y cómo se garantiza:
 - Si el escáner no puede ejecutarse, el commit se bloquea.
 - Un falso positivo se marca con `guard:allow` en la línea o con una entrada en `.guard-allowlist`.
 
+## Licencia
+
+[MIT](LICENSE). La carpeta `cotizador-app/` parte de una plantilla de Rayfin y conserva su propia licencia MIT (`cotizador-app/LICENSE`).
+
 ## Hoja de ruta
 
 - [x] Fase 0: repositorio, escáner y hooks
@@ -167,6 +171,7 @@ Qué no se versiona y cómo se garantiza:
 - [x] Fase 4: interfaz, datos de cotizaciones y despliegue
 - [x] Fase 5: pruebas con listas sintéticas
 - [x] Fase 6 (parte 1): guion de demo, rediseño de la interfaz, arquitectura interactiva (también como pestaña de inicio de la app) y la evolución opcional de embeddings documentada
-- [ ] Fase 6 (parte 2): licencia, revisión final del historial y publicación
+- [x] Fase 6 (parte 2a): licencia MIT y revisión final (escáner sobre árbol e historial, capturas sin alias real, patrones de archivos genéricos)
+- [ ] Fase 6 (parte 2b): publicación (repositorio público)
 
 

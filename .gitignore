@@ -25,7 +25,7 @@ rayfin.config.json
 # Datos y documentos reales del cliente (viven solo en el tenant)
 private/
 **/private/
-ProductosCC*
+Productos*.csv
 Skill.txt
 samples/real/
 
