@@ -62,7 +62,16 @@ tools/        Escáner de datos sensibles y activación de hooks
 
 1. Copia `config/environment.sample.json` a `config/local.json` (ignorado por git) y completa tus valores.
 2. Ejecuta `pwsh tools/install-hooks.ps1` para activar el escáner en cada commit y push.
-3. Sigue `docs/` a medida que se publiquen las fases.
+3. Si usas un perfil aislado de Azure CLI, define `AZURE_CONFIG_DIR` en tu sesión.
+4. Aprovisiona (los scripts son idempotentes):
+
+   ```powershell
+   pwsh infra/capacity.ps1 -Action Resume   # reanuda la capacidad de Fabric (tiene costo mientras está activa)
+   pwsh infra/foundry.ps1                   # grupo de recursos, Foundry, modelos y permiso sin llaves
+   pwsh infra/capacity.ps1 -Action Pause    # al terminar la sesión de trabajo
+   ```
+
+5. Sigue `docs/` a medida que se publiquen las fases. Las decisiones de diseño están en [`docs/decisiones.md`](docs/decisiones.md).
 
 ## Usar tu propio catálogo
 
@@ -89,7 +98,7 @@ Qué no se versiona y cómo se garantiza:
 ## Hoja de ruta
 
 - [x] Fase 0: repositorio, escáner y hooks
-- [ ] Fase 1: Foundry y permisos
+- [x] Fase 1: Foundry, modelos y permisos
 - [ ] Fase 2: Lakehouse y notebook de carga
 - [ ] Fase 3: proyecto Rayfin y Function `procesarLista`
 - [ ] Fase 4: interfaz y despliegue

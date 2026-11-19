@@ -6,12 +6,17 @@
   "location": "eastus2",
   "fabric": {
     "capacityName": "<nombre-de-la-capacidad>",
+    "capacityResourceGroup": "<grupo-de-recursos-de-la-capacidad>",
     "workspaceName": "Cotizador-Demo",
     "lakehouseName": "lh_catalogo"
   },
   "foundry": {
-    "accountName": "<nombre-del-recurso-foundry>",
-    "extractionDeployment": "<deployment-con-vision>",
-    "matchingDeployment": "<deployment-de-seleccion>"
+    "accountName": "<nombre-unico-del-recurso-foundry>",
+    "extractionDeployment": "extraccion",
+    "matchingDeployment": "seleccion",
+    "deployments": [
+      { "name": "extraccion", "model": "<modelo-con-vision>", "version": "<version>", "sku": "GlobalStandard", "capacity": 50 },
+      { "name": "seleccion", "model": "<modelo-ligero>", "version": "<version>", "sku": "GlobalStandard", "capacity": 100 }
+    ]
   }
 }
