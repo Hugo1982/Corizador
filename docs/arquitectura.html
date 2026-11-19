@@ -51,7 +51,9 @@ button{font:inherit;color:inherit}
 .pillbtn:hover{background:#fff;color:#0f6cbd}
 
 .wrap{max-width:1320px;margin:0 auto;padding:18px 22px 28px}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap}
+.tabbar{display:flex;align-items:flex-end;gap:12px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+#cta{display:none;flex:none;margin:0 0 6px}
 .tab{background:none;border:0;border-bottom:2px solid transparent;padding:9px 16px;font-size:13px;font-weight:640;color:var(--muted);cursor:pointer;margin-bottom:-1px}
 .tab:hover{color:var(--text2)}
 .tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent2)}
@@ -62,6 +64,34 @@ button{font:inherit;color:inherit}
 html[data-embed]{color-scheme:normal}
 [data-embed] body{background:transparent}
 [data-embed] .wrap{max-width:none;padding:0 0 8px}
+[data-embed] #cta{display:inline-flex}
+[data-embed] .foot{display:none}
+/* incrustado y ancho: diagrama y panel lado a lado, ajustados al alto de la ventana (sin desplazamiento vertical) */
+@media (min-width:900px){
+  html[data-embed],[data-embed] body{height:100%;overflow:hidden}
+  [data-embed] .wrap{height:100%;display:flex;flex-direction:column;padding:0 0 2px}
+  [data-embed] .tabbar{flex:none;margin-bottom:10px}
+  [data-embed] .grid{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(360px,28vw,460px);grid-template-rows:minmax(0,1fr);gap:14px;align-items:stretch}
+  [data-embed] .diagram{display:flex;flex-direction:column;min-height:0;padding:8px 12px 4px}
+  [data-embed] .diagram svg{flex:1 1 0;min-height:0;height:100%}
+  [data-embed] .legend{flex:none;margin:4px 4px 2px}
+  [data-embed] .panel{display:flex;flex-direction:column;gap:10px;min-height:0;padding:12px 14px;overflow:hidden}
+  [data-embed] .pleft{flex:0 1 auto;max-height:52%;min-height:0;display:flex;flex-direction:column}
+  [data-embed] .controls{margin-bottom:8px;gap:6px}
+  [data-embed] .controls .btn{padding:6px 10px;font-size:12px}
+  [data-embed] .progress{margin-bottom:6px}
+  [data-embed] .steps{max-height:none;flex:1 1 auto;min-height:0}
+  [data-embed] .steps button{padding:4px 8px}
+  [data-embed] .detail{border-left:0;border-top:1px solid var(--border);padding:10px 0 0;flex:1 1 0;min-height:0;overflow:auto}
+  [data-embed] .detail h2{font-size:16px}
+}
+/* poco alto (portátiles): los pasos pasan a una fila de números para que el detalle quepa sin desplazamiento */
+@media (min-width:900px) and (max-height:779px){
+  [data-embed] .pleft{max-height:none}
+  [data-embed] .steps{flex-direction:row;flex-wrap:wrap;gap:6px;overflow:visible;margin-bottom:2px}
+  [data-embed] .steps button{width:auto;padding:2px;border-radius:50%}
+  [data-embed] .steps button span:not(.n){display:none}
+}
 
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--elev)}
@@ -168,7 +198,10 @@ pre.ej{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg2)
 </header>
 
 <main class="wrap">
-  <div class="tabs" role="tablist" aria-label="Recorridos" id="tabs"></div>
+  <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="Recorridos" id="tabs"></div>
+    <button class="btn primary" id="cta" type="button">Empezar una cotización &rarr;</button>
+  </div>
 
   <div class="grid">
     <section class="card diagram" aria-label="Diagrama de arquitectura">
@@ -579,7 +612,7 @@ function renderSteps() {
     const li = html('li');
     li.dataset.done = i < state.st ? '1' : '0';
     if (i === state.st) li.setAttribute('aria-current', 'step');
-    const b = html('button', { type: 'button' });
+    const b = html('button', { type: 'button', title: s.t, 'aria-label': `${i + 1}. ${s.t}` });
     b.appendChild(html('span', { class: 'n' }, i < state.st ? '✓' : String(i + 1)));
     b.appendChild(html('span', {}, s.t));
     b.addEventListener('click', () => go(i, true));
@@ -684,11 +717,9 @@ function init() {
   if (!reduce) state.raf = requestAnimationFrame(tick);
   if (document.documentElement.hasAttribute('data-embed')) conectarConLaApp();
 }
-/* Incrustado: la app nos indica el tema y nosotros le avisamos el alto para que no haya barra de desplazamiento interna. */
+/* Incrustado: la app nos indica el tema y nosotros le avisamos cuando se pulsa "Empezar una cotización". */
 function conectarConLaApp() {
-  const avisar = () => parent.postMessage({ tipo: 'arquitectura:alto', alto: Math.ceil(document.documentElement.getBoundingClientRect().height) }, location.origin);
-  new ResizeObserver(avisar).observe(document.documentElement);
-  avisar();
+  $('cta').addEventListener('click', () => parent.postMessage({ tipo: 'arquitectura:empezar' }, location.origin));
   addEventListener('message', (ev) => {
     if (ev.source !== parent || ev.origin !== location.origin || !ev.data || ev.data.tipo !== 'arquitectura:tema') return;
     document.documentElement.setAttribute('data-theme', ev.data.oscuro ? 'dark' : 'light');

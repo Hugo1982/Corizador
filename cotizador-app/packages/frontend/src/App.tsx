@@ -89,10 +89,12 @@ function App() {
     }
   };
 
+  const ancho = vista === 'arquitectura' ? 'max-w-[1760px]' : 'max-w-[1240px]';
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Encabezado vista={vista} onVista={setVista} />
-      <main className="mx-auto w-full max-w-[1240px] flex-1 space-y-5 px-5 py-6">
+      <Encabezado vista={vista} onVista={setVista} ancho={ancho} />
+      <main className={`mx-auto flex w-full flex-1 flex-col gap-5 px-5 ${vista === 'arquitectura' ? 'py-4' : 'py-6'} ${ancho}`}>
         {vista === 'arquitectura' && <Arquitectura onEmpezar={() => setVista('nueva')} />}
 
         {vista === 'historial' && <Historial version={versionHistorial} />}

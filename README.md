@@ -52,7 +52,7 @@ Capturas con la lista y el catálogo sintéticos del repositorio (sin datos de n
 
 Atajos: `←` `→` cambian de paso y la barra espaciadora reproduce o pausa. Con `?theme=dark` en la dirección abre en tema oscuro.
 
-**En la app:** la pestaña **Arquitectura** es la página de inicio de la Fabric App. Muestra este mismo archivo incrustado (en el build se publica como `/arquitectura.html`, con `?embed=1` oculta el encabezado propio y toma el tema de la app); `docs/arquitectura.html` sigue siendo la única fuente.
+**En la app:** la pestaña **Arquitectura** es la página de inicio de la Fabric App. Muestra este mismo archivo incrustado (en el build se publica como `/arquitectura.html`, con `?embed=1` oculta el encabezado propio, toma el tema de la app y ajusta diagrama y panel lado a lado al alto de la ventana); `docs/arquitectura.html` sigue siendo la única fuente.
 
 ### Resumen
 

@@ -9,9 +9,11 @@ export type Vista = 'arquitectura' | 'nueva' | 'historial';
 interface Props {
   vista: Vista;
   onVista: (v: Vista) => void;
+  /** Clase de ancho máximo del contenido (la pestaña Arquitectura usa un ancho mayor). */
+  ancho?: string;
 }
 
-export function Encabezado({ vista, onVista }: Props) {
+export function Encabezado({ vista, onVista, ancho = 'max-w-[1240px]' }: Props) {
   const { session } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const alias = aliasDeCorreo(session?.user?.email);
@@ -35,7 +37,7 @@ export function Encabezado({ vista, onVista }: Props) {
   return (
     <header>
       <div className="bg-hero shadow-[0_4px_18px_var(--bar-glow)]">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4">
+        <div className={`mx-auto flex ${ancho} flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4`}>
           <div className="flex min-w-0 items-center gap-3.5">
             <span
               aria-hidden
@@ -77,7 +79,7 @@ export function Encabezado({ vista, onVista }: Props) {
       </div>
 
       <div className="border-b border-border bg-card">
-        <nav role="tablist" aria-label="Secciones" className="mx-auto flex max-w-[1240px] gap-1 px-5">
+        <nav role="tablist" aria-label="Secciones" className={`mx-auto flex ${ancho} gap-1 px-5`}>
           {pestana('arquitectura', 'Arquitectura')}
           {pestana('nueva', 'Nueva cotización')}
           {pestana('historial', 'Mis cotizaciones')}
