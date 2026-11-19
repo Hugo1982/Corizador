@@ -1,0 +1,4 @@
+#!/bin/sh
+# Antes de publicar: árbol de trabajo + historial completo.
+root="$(git rev-parse --show-toplevel)"
+exec pwsh -NoLogo -NoProfile -File "$root/tools/scan-sensitive.ps1" -All -History

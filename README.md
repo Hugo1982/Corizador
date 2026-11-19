@@ -1,0 +1,97 @@
+# Cotizador con IA sobre Microsoft Fabric (Fabric App + Foundry)
+
+> **Datos de demostración.** Este repositorio no contiene datos reales de ningún cliente ni identificadores de ningún ambiente.
+> **Estado: en construcción** (Fabric Apps y Rayfin están en vista previa pública).
+
+Demo de un agente de cotizaciones para una distribuidora de ferretería y materiales. El vendedor sube una foto o un PDF con una lista de productos escrita a mano o por un proveedor. Un modelo de Azure AI Foundry extrae las líneas, la app busca el SKU más próximo en un catálogo que vive en un Lakehouse de Fabric y guarda el resultado en una tabla de cotizaciones.
+
+## Qué resuelve
+
+- Leer listas desordenadas: abreviaturas, medidas mixtas (pulgadas y milímetros), sinónimos regionales.
+- Encontrar el artículo del catálogo que se entregaría al cliente, respetando medidas, material y función.
+- Dejar siempre un SKU propuesto y una observación cuando la coincidencia no es exacta, para que el vendedor confirme.
+
+## Resultado
+
+Tabla `cotizacion_linea`:
+
+| Columna | Contenido |
+|---|---|
+| `sku` | Código del catálogo (validado contra el catálogo) |
+| `cantidad` | Cantidad pedida |
+| `vendedor_alias` | Alias del usuario que inició sesión (SSO) |
+| `observaciones` | Diferencias de medida, calibre, presentación o marca; ⚠️ si requiere confirmación |
+| `descripcion_original`, `certeza`, `descripcion_catalogo` | Auditoría (opcionales en la interfaz) |
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  V[Vendedor - SSO] --> UI[Fabric App]
+  UI -->|PDF a texto o imágenes en el navegador| F[Function procesarLista]
+  F -->|1. extraer líneas| FO[Azure AI Foundry]
+  F -->|2. candidatos por departamento, línea y medidas| LH[(Lakehouse: catálogo)]
+  F -->|3. elegir el SKU más próximo| FO
+  F -->|propuesta| UI
+  UI -->|revisar y guardar| DB[(SQL Database de la app: cotizacion_linea)]
+```
+
+- Las Functions llaman a Foundry y al SQL endpoint del Lakehouse con la identidad de la app, **sin llaves**.
+- El catálogo se filtra por departamento y línea antes de comparar texto, y el modelo solo elige entre candidatos.
+- Las medidas se normalizan (pulgadas a milímetros, orientación del rectángulo) con una tabla de equivalencias.
+
+## Estructura
+
+```text
+config/       Plantilla de configuración del ambiente (environment.sample.json)
+infra/        Scripts parametrizados: workspace, Lakehouse, Foundry y permisos
+notebooks/    Carga y limpieza del catálogo (Latin-1, duplicados, atributos en mm)
+samples/      Catálogo y listas sintéticos para probar
+prompts/      Reglas de emparejamiento para el modelo
+docs/         Guion de demo y notas de arquitectura
+tools/        Escáner de datos sensibles y activación de hooks
+```
+
+## Requisitos
+
+- Un tenant de Fabric con la carga de **Fabric Apps** habilitada y una capacidad activa en el workspace.
+- Un recurso de Azure AI Foundry con un modelo con visión desplegado.
+- Node.js 20, 22 o 24, Azure CLI y PowerShell 7.
+
+## Configuración
+
+1. Copia `config/environment.sample.json` a `config/local.json` (ignorado por git) y completa tus valores.
+2. Ejecuta `pwsh tools/install-hooks.ps1` para activar el escáner en cada commit y push.
+3. Sigue `docs/` a medida que se publiquen las fases.
+
+## Usar tu propio catálogo
+
+El catálogo real nunca se sube al repositorio. El notebook de carga acepta cualquier CSV con las columnas
+`Departamento`, `Línea`, `Sublínea`, `Producto`, `Descripción Producto`, `Present.`, `Marca` y `Detalle`
+(delimitado por `;` y codificación Latin-1) y lo convierte a las tablas que usa la app.
+
+## Seguridad del repositorio
+
+Qué no se versiona y cómo se garantiza:
+
+| No se sube | Mecanismo |
+|---|---|
+| IDs de tenant, suscripción, workspace o capacidad; llaves publicables; URLs del ambiente | `.gitignore`, `config/local.json` local y reglas del escáner |
+| Correos corporativos y rutas locales | Reglas del escáner |
+| Catálogo y documentos reales del cliente | `.gitignore` y carpeta `private/` |
+| Valores exactos del ambiente de quien desarrolla | Lista local de bloqueo fuera del repositorio |
+
+- `tools/scan-sensitive.ps1` revisa lo que se va a confirmar (`pre-commit`), el árbol y el historial completo (`pre-push`).
+- El flujo `scan-sensitive` de GitHub Actions repite las reglas genéricas en cada push.
+- Si el escáner no puede ejecutarse, el commit se bloquea.
+- Un falso positivo se marca con `guard:allow` en la línea o con una entrada en `.guard-allowlist`.
+
+## Hoja de ruta
+
+- [x] Fase 0: repositorio, escáner y hooks
+- [ ] Fase 1: Foundry y permisos
+- [ ] Fase 2: Lakehouse y notebook de carga
+- [ ] Fase 3: proyecto Rayfin y Function `procesarLista`
+- [ ] Fase 4: interfaz y despliegue
+- [ ] Fase 5: pruebas con listas sintéticas
+- [ ] Fase 6: guion de demo y publicación

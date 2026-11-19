@@ -1,0 +1,19 @@
+name: scan-sensitive
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Escanear datos sensibles (reglas genéricas, árbol e historial)
+        shell: pwsh
+        run: ./tools/scan-sensitive.ps1 -SelfTest && ./tools/scan-sensitive.ps1 -All -History

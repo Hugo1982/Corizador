@@ -1,0 +1,17 @@
+{
+  "_comentario": "Copia este archivo a config/local.json (ignorado por git) y completa los valores de tu ambiente.",
+  "tenantId": "<id-del-tenant>",
+  "subscriptionId": "<id-de-la-suscripcion>",
+  "resourceGroup": "rg-cotizador-demo",
+  "location": "eastus2",
+  "fabric": {
+    "capacityName": "<nombre-de-la-capacidad>",
+    "workspaceName": "Cotizador-Demo",
+    "lakehouseName": "lh_catalogo"
+  },
+  "foundry": {
+    "accountName": "<nombre-del-recurso-foundry>",
+    "extractionDeployment": "<deployment-con-vision>",
+    "matchingDeployment": "<deployment-de-seleccion>"
+  }
+}

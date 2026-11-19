@@ -1,0 +1,4 @@
+#!/bin/sh
+# Bloquea el commit si el índice contiene datos sensibles (falla cerrado si falta pwsh).
+root="$(git rev-parse --show-toplevel)"
+exec pwsh -NoLogo -NoProfile -File "$root/tools/scan-sensitive.ps1" -Staged

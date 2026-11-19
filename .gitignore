@@ -1,0 +1,42 @@
+# Dependencias y compilados
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+coverage/
+logs/
+*.log
+
+# Estado y configuración del ambiente (generados, nunca versionar)
+.env
+.env.*
+!.env.example
+*.local
+.local/
+config/local.json
+**/rayfin/.env*
+**/rayfin/.deployments.json
+**/rayfin/.temp/
+**/rayfin/.*.tmp
+**/local.settings.json
+**/deploymentdata.json
+rayfin.config.json
+
+# Datos y documentos reales del cliente (viven solo en el tenant)
+private/
+**/private/
+ProductosCC*
+Skill.txt
+samples/real/
+
+# Credenciales y llaves
+*.pem
+*.pfx
+*.p12
+*.key
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
