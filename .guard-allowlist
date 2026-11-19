@@ -13,3 +13,5 @@ email|cotizador-app/CODE_OF_CONDUCT.md
 
 # Aserciones de pruebas del scaffold sobre la configuración de autenticación por contraseña
 secret-assignment|cotizador-app/scripts/*.test.mjs
+
+

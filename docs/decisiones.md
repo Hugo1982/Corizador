@@ -66,3 +66,15 @@ La transcripción de referencia se hizo a mano; los modelos se llamaron con Micr
 - **Resultado esperado con una lista manuscrita de 19 renglones:** todos los renglones reciben un SKU propuesto, la mayoría con certeza Media (hay una diferencia o un dato por confirmar) y unos pocos con Alta o Baja. Tarda unos 35 s.
 
 **Límites por invocación:** 8 archivos, 60,000 caracteres de texto, 9 MB de imágenes en base64 y 200 renglones. El host de Functions corta a los 250 s.
+
+## 004. Aplicación: revisión humana, guardado y seguridad
+
+**Decisión:** el agente propone y el vendedor confirma. La interfaz nunca guarda sin que cada renglón tenga cantidad y artículo.
+
+- **Flujo:** subir foto, PDF o texto, procesar, revisar la tabla (cantidad, artículo, certeza, observaciones), guardar. El historial muestra solo las cotizaciones propias.
+- **Entrada:** las fotos se reducen a 1800 px y se envían como JPEG; un PDF con texto se envía como texto y uno escaneado, como imágenes de sus páginas (hasta 8). Todo ocurre en el navegador.
+- **Cambiar el artículo:** un buscador consulta el catálogo desde una Function (`buscarProductos`) y anota en las observaciones que el vendedor cambió el SKU.
+- **Alias del vendedor:** lo calcula la Function `guardarCotizacion` con el correo del token validado (`ctx.getClaims()`), nunca con un valor que mande el navegador. El dueño del registro es `ctx.user.id` y la política `claims.sub = owner_id` aplica en el servidor.
+- **Guardado atómico en la práctica:** se crea la cabecera, luego los renglones; si un renglón falla se borra la cabecera para no dejar una cotización a medias. Cada SKU se valida contra el catálogo antes de guardar.
+- **Límite conocido:** el cliente de datos de Rayfin también permite escribir con la identidad del usuario, así que un usuario técnico podría crear un registro propio con otro alias. Es información de demostración; en producción se restringe la escritura a la Function.
+- **Entorno de desarrollo:** `npm run dev` crea el backend de la app en el workspace elegido con `RAYFIN_WORKSPACE_ID`, aplica el esquema de datos y regenera `types.ts`. Con Node 26 las dependencias avisan; se usa Node 24.

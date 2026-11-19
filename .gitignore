@@ -43,3 +43,7 @@ Thumbs.db
 
 # Configuración generada del ambiente (Functions)
 **/src/app-config.ts
+
+# Metadatos generados en cada despliegue de Rayfin
+**/packages/functions/deploymetadata.json
+**/packages/functions/runtimemetadata.json

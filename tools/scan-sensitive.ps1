@@ -33,9 +33,9 @@ $GuidRx = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-
 $Rules = @(
   @{ Name = 'guid';              Rx = "\b$GuidRx\b" }
   @{ Name = 'hex32';             Rx = '(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])' }
-  @{ Name = 'email';             Rx = '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'; Ignore = '@users\.noreply\.github\.com|@example\.(com|org|net)|^git@github\.com|@noreply\.github\.com' }
+  @{ Name = 'email';             Rx = '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'; Ignore = '(?i)@users\.noreply\.github\.com|@example\.(com|org|net)|@contoso\.com$|^git@github\.com|@noreply\.github\.com' }
   @{ Name = 'tenant-domain';     Rx = 'onmicrosoft\.com' }
-  @{ Name = 'fabric-host';       Rx = '[a-z0-9]{16,}\.pbidedicated\.windows\.net' }
+  @{ Name = 'fabric-host';       Rx = '[a-z0-9]{16,}\.pbidedicated\.windows\.net|[a-z0-9-]+\.webapp\.fabricapps\.net' }
   @{ Name = 'publishable-key';   Rx = '\bpk-[A-Za-z0-9]{12,}' }
   @{ Name = 'jwt';               Rx = 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}' }
   @{ Name = 'bearer-token';      Rx = 'Bearer\s+[A-Za-z0-9._~+/=-]{30,}' }
@@ -236,7 +236,7 @@ function Invoke-SelfTest {
   $deny = @([pscustomobject]@{ Id = 'selftest#1'; Rx = [regex]::new('zzz-valor-bloqueado', 'IgnoreCase') })
   $cases = @(
     @{ Text = "id = $([guid]::NewGuid())";                         Expect = 'guid' }
-    @{ Text = "mail = user$('@')contoso$('.')com";                 Expect = 'email' }
+    @{ Text = "mail = user$('@')tailspin$('.')com";                 Expect = 'email' }
     @{ Text = "tenant = demo$('.')onmicrosoft$('.')com";           Expect = 'tenant-domain' }
     @{ Text = "key = pk-$('A'*14)";                                 Expect = 'publishable-key' }
     @{ Text = "url = https://$('a'*20).pbidedicated$('.')windows$('.')net/x"; Expect = 'fabric-host' }
@@ -275,3 +275,6 @@ if ($res.Count -gt 0) {
 }
 Write-Host 'Escaneo limpio.' -ForegroundColor Green
 exit 0
+
+
+

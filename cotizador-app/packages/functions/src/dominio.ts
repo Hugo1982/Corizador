@@ -138,3 +138,42 @@ export interface ContextoCatalogo {
   calibres: CalibreMm[];
 }
 
+
+export interface LineaAGuardar {
+  n: number;
+  sku: string | null;
+  cantidad: number;
+  observaciones: string;
+  texto_original: string;
+  descripcion_catalogo: string | null;
+  certeza: Certeza;
+}
+
+export interface GuardarCotizacionEntrada {
+  /** Nombre del archivo o "texto pegado"; solo informativo. */
+  origen: string;
+  lineas: LineaAGuardar[];
+}
+
+export interface GuardarCotizacionResultado {
+  ok: boolean;
+  codigo: string;
+  mensaje: string;
+  cotizacionId: string;
+  vendedor_alias: string;
+  lineasGuardadas: number;
+}
+
+export interface ProductoEncontrado {
+  sku: string;
+  descripcion: string;
+  presentacion: string | null;
+  marca: string | null;
+  linea: string;
+}
+
+export interface BuscarProductosResultado {
+  ok: boolean;
+  mensaje: string;
+  productos: ProductoEncontrado[];
+}

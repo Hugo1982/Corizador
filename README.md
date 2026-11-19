@@ -122,7 +122,8 @@ Qué no se versiona y cómo se garantiza:
 - [x] Fase 1: Foundry, modelos y permisos
 - [x] Fase 2: Lakehouse y notebook de carga
 - [x] Fase 3: proyecto Rayfin y Function `procesarLista` (el contrato tipado `types.ts` se regenera con `npm run dev` en la fase 4)
-- [ ] Fase 4: interfaz y despliegue
+- [x] Fase 4: interfaz, datos de cotizaciones y despliegue
 - [ ] Fase 5: pruebas con listas sintéticas
 - [ ] Fase 6: guion de demo y publicación
+
 

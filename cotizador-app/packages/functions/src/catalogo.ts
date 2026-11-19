@@ -1,4 +1,4 @@
-import type { Candidato, CalibreMm, ContextoCatalogo, Intencion, ObjetivoMm, Sinonimo } from './dominio.js';
+import type { Candidato, CalibreMm, ContextoCatalogo, Intencion, ObjetivoMm, ProductoEncontrado, Sinonimo } from './dominio.js';
 import type { FilaSql, ParamSql, SqlCliente } from './clientes.js';
 import { ACABADOS } from './prompts.js';
 
@@ -380,4 +380,28 @@ export async function skusExistentes(sql: SqlCliente, skus: string[]): Promise<S
   return new Set(filas.map((f) => String(f.sku)));
 }
 
+
+
+/** Búsqueda manual para cambiar el SKU de un renglón: términos en cualquier orden, o un SKU exacto. */
+export async function buscarPorTexto(sql: SqlCliente, consulta: string): Promise<ProductoEncontrado[]> {
+  const terminos = [...new Set(normalizarTexto(consulta).split(/[^A-Z0-9/".#-]+/).filter((t) => t.length >= 2))].slice(0, 5);
+  if (terminos.length === 0) return [];
+  const params: Record<string, ParamSql> = {};
+  const condiciones = terminos.map((t, idx) => {
+    params[`t${idx}`] = `%${escaparLike(t)}%`;
+    return `p.texto_busqueda LIKE @t${idx}`;
+  });
+  let donde = condiciones.join(' AND ');
+  if (terminos.length === 1) {
+    params.sku = consulta.trim();
+    donde = `(${donde} OR p.sku = @sku)`;
+  }
+  const filas = await sql.consultar(
+    `SELECT TOP 10 p.sku, p.descripcion, p.presentacion, p.marca_real AS marca, p.linea FROM dbo.dim_producto p WHERE ${donde} ORDER BY LEN(p.descripcion), p.sku`,
+    params,
+  );
+  return filas.map((f) => ({
+    sku: String(f.sku), descripcion: String(f.descripcion), presentacion: texto(f.presentacion), marca: texto(f.marca), linea: String(f.linea),
+  }));
+}
 
