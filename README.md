@@ -43,20 +43,22 @@ flowchart LR
 ## Estructura
 
 ```text
-config/       Plantilla de configuración del ambiente (environment.sample.json)
-infra/        Scripts parametrizados: workspace, Lakehouse, Foundry y permisos
-notebooks/    Carga y limpieza del catálogo (Latin-1, duplicados, atributos en mm)
-samples/      Catálogo y listas sintéticos para probar
-prompts/      Reglas de emparejamiento para el modelo
-docs/         Guion de demo y notas de arquitectura
-tools/        Escáner de datos sensibles y activación de hooks
+config/         Plantilla de configuración del ambiente (environment.sample.json)
+cotizador-app/  Fabric App (Rayfin): Functions con el pipeline (packages/functions), datos e interfaz
+infra/          Scripts parametrizados: workspace, Lakehouse, Foundry, permisos y configuración de la app
+notebooks/      Carga y limpieza del catálogo (Latin-1, duplicados, atributos en mm)
+samples/        Catálogo sintético y su generador
+docs/           Decisiones de diseño y guion de demo
+tools/          Escáner de datos sensibles, hooks y ejecución local del pipeline
 ```
+
+Los prompts del modelo están en `cotizador-app/packages/functions/src/prompts.ts`.
 
 ## Requisitos
 
 - Un tenant de Fabric con la carga de **Fabric Apps** habilitada y una capacidad activa en el workspace.
 - Un recurso de Azure AI Foundry con un modelo con visión desplegado.
-- Node.js 20, 22 o 24, Azure CLI y PowerShell 7.
+- Node.js 20, 22 o 24 (con Node 26 las instalaciones avisan y la extracción automática de Azure Functions Core Tools puede fallar), Azure CLI, PowerShell 7 y Azure Functions Core Tools 4.
 
 ## Configuración
 
@@ -80,8 +82,16 @@ tools/        Escáner de datos sensibles y activación de hooks
    python infra/sql.py "SELECT COUNT(*) FROM dbo.dim_producto"
    ```
 
-6. Al terminar la sesión de trabajo: `pwsh infra/capacity.ps1 -Action Pause`.
-7. Las decisiones de diseño están en [`docs/decisiones.md`](docs/decisiones.md).
+6. Prueba el pipeline sin desplegar la app (usa tu identidad de Azure CLI contra Foundry y el SQL endpoint):
+
+   ```powershell
+   pwsh infra/write-app-config.ps1                      # genera cotizador-app/packages/functions/src/app-config.ts (ignorado por git)
+   cd cotizador-app; npm install --ignore-scripts; npm run -w @rayfin-app/functions test; cd ..
+   node tools/run-pipeline-local.mjs --imagen foto-de-la-lista.png [--depurar] [--out resultado.json]
+   ```
+
+7. Al terminar la sesión de trabajo: `pwsh infra/capacity.ps1 -Action Pause`.
+8. Las decisiones de diseño están en [`docs/decisiones.md`](docs/decisiones.md).
 
 ## Usar tu propio catálogo
 
@@ -111,7 +121,8 @@ Qué no se versiona y cómo se garantiza:
 - [x] Fase 0: repositorio, escáner y hooks
 - [x] Fase 1: Foundry, modelos y permisos
 - [x] Fase 2: Lakehouse y notebook de carga
-- [ ] Fase 3: proyecto Rayfin y Function `procesarLista`
+- [x] Fase 3: proyecto Rayfin y Function `procesarLista` (el contrato tipado `types.ts` se regenera con `npm run dev` en la fase 4)
 - [ ] Fase 4: interfaz y despliegue
 - [ ] Fase 5: pruebas con listas sintéticas
 - [ ] Fase 6: guion de demo y publicación
+

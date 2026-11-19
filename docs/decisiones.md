@@ -44,3 +44,25 @@ La transcripción de referencia se hizo a mano; los modelos se llamaron con Micr
 - Algunas descripciones del catálogo traen errores de captura (por ejemplo `3/8X4` escrito como `38X4`); se muestran tal cual.
 
 **Verificación:** `python notebooks/test_transform.py` prueba la lógica sin Spark. Con `CATALOGO_CSV=<ruta>` se prueba contra un catálogo propio sin subirlo al repositorio.
+
+## 003. Pipeline de procesamiento de listas (Function `procesarLista`)
+
+**Decisión:** tres llamadas al modelo por lista, sin importar cuántos renglones tenga, y consultas SQL deterministas entre ellas.
+
+| Paso | Qué hace | Modelo |
+|---|---|---|
+| 1. Extraer | Transcribe cada renglón (literal) y propone su lectura más probable en contexto ferretero. Recibe el vocabulario del oficio para leer mejor la letra | `extraccion` (con visión) |
+| 2. Interpretar | Convierte cada renglón en una intención estructurada: tipo, acabado, medidas (como texto), calibre, grano, departamento | `seleccion` |
+| 3. Buscar candidatos | SQL sobre el Lakehouse, de lo más estricto a lo más amplio, hasta 5 candidatos por renglón | (sin modelo) |
+| 4. Elegir | Elige el SKU más próximo entre los candidatos y explica la diferencia | `seleccion` |
+| 5. Validar | Comprueba que cada SKU exista en el catálogo y arma la propuesta | (sin modelo) |
+
+**Lecciones de las pruebas con una lista manuscrita real:**
+
+- **Las cuentas las hace el código, no el modelo.** El modelo calculó mal una fracción (`3/4 x 3/4` como 3.75). Ahora devuelve las medidas como texto y el código las convierte. También decide el código si el espesor es mm (número simple) o pulgadas (fracción).
+- **El modelo se equivoca de línea y a veces de departamento.** Por eso en el camino por medidas solo se filtra por departamento, el departamento se corrige con el dominante del tipo de producto, y el último recurso busca sin él.
+- **El orden de los intentos importa.** Un resultado basura de un filtro equivocado no debe cortar la búsqueda: se prefiere el intento estricto con tipo y medidas y se relaja de a poco.
+- **Reglas de código que el modelo no hace de forma consistente:** el acabado se asume del resto de la lista solo si todos los que lo indican coinciden; un dato indispensable ausente (largo del perno, espesor, diámetro) baja la certeza a Media; si varios candidatos empatan en el mejor puntaje, la certeza nunca es Alta.
+- **Resultado esperado con una lista manuscrita de 19 renglones:** todos los renglones reciben un SKU propuesto, la mayoría con certeza Media (hay una diferencia o un dato por confirmar) y unos pocos con Alta o Baja. Tarda unos 35 s.
+
+**Límites por invocación:** 8 archivos, 60,000 caracteres de texto, 9 MB de imágenes en base64 y 200 renglones. El host de Functions corta a los 250 s.

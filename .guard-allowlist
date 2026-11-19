@@ -1,0 +1,15 @@
+# Excepciones del escáner (regla|glob). Solo para contenido del scaffold de Rayfin que no es del ambiente de nadie.
+# Una regla "*" permitiría cualquier hallazgo en ese archivo: úsala con cuidado.
+
+# GUIDs de fixtures de prueba y ejemplos de la documentación del scaffold
+guid|cotizador-app/.agents/skills/analytics/kit/scripts/*.test.mjs
+guid|cotizador-app/README.md
+
+# Identificador de telemetría del scaffold (no es de un tenant ni de un recurso)
+guid|cotizador-app/rayfin/.project.json
+
+# Contacto público de conducta de código abierto de Microsoft
+email|cotizador-app/CODE_OF_CONDUCT.md
+
+# Aserciones de pruebas del scaffold sobre la configuración de autenticación por contraseña
+secret-assignment|cotizador-app/scripts/*.test.mjs

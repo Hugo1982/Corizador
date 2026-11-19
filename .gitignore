@@ -40,3 +40,6 @@ samples/real/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Configuración generada del ambiente (Functions)
+**/src/app-config.ts
