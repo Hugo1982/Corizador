@@ -67,7 +67,7 @@ flowchart LR
   UI -->|revisar y guardar| DB[(SQL Database de la app: cotizacion_linea)]
 ```
 
-- Las Functions llaman a Foundry y al SQL endpoint del Lakehouse con la identidad de la app, **sin llaves**.
+- Las Functions llaman a Foundry y al SQL endpoint del Lakehouse con la **identidad de la app** (la dueña del elemento de Fabric), **sin llaves**; el token del vendedor solo identifica quién llama y se usa en la base de datos de la app. En la demo esa identidad es la cuenta de quien despliega; en producción debe ser un service principal (ver `docs/decisiones.md`, decisión 009).
 - El catálogo se filtra por departamento y línea antes de comparar texto, y el modelo solo elige entre candidatos.
 - Las medidas se normalizan (pulgadas a milímetros, orientación del rectángulo) con una tabla de equivalencias.
 

@@ -53,7 +53,8 @@ En la pestaña **Arquitectura** de la app (la misma página que `docs/arquitectu
 | ¿Y si el modelo se equivoca? | Por eso hay certeza por renglón, observaciones y revisión humana obligatoria. Las cuentas (medidas, calibres, tolerancias) las hace código determinista. |
 | ¿Puede leer letra difícil? | Sí, con visión. Los renglones dudosos se marcan "por revisar" y se explican. |
 | ¿Qué pasa si no existe la medida exacta? | Propone el SKU más próximo y lo explica en las observaciones. |
-| ¿Dónde viven los datos? | En el Lakehouse y la base de datos de la app, dentro del tenant. Los modelos se llaman con la identidad del usuario. |
+| ¿Dónde viven los datos? | En el Lakehouse y la base de datos de la app, dentro del tenant. Los modelos y el Lakehouse se llaman con la identidad de la app, sin llaves; el vendedor solo necesita acceso a la app. |
+| ¿Quién llama a Foundry? | La identidad de la app, no el vendedor. En la demo es la cuenta de quien desplegó; en producción debe ser un service principal con el rol mínimo (Cognitive Services OpenAI User). |
 | ¿Se puede usar con otro catálogo? | Sí. El notebook acepta cualquier CSV con las columnas indicadas en el README. |
 | ¿Cuánto cuesta? | Capacidad de Fabric mientras esté activa más el consumo de los modelos. Se pausa al terminar. |
 

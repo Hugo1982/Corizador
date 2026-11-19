@@ -124,3 +124,15 @@ La transcripción de referencia se hizo a mano; los modelos se llamaron con Micr
 - **Capturas.** Las capturas de la app mostraban el alias real de quien inició sesión. Se reemplazó por `demo` en las seis imágenes y no queda ningún identificador de persona en ellas. Los datos que se ven son del catálogo sintético (`DEMO-xxxxxx`).
 - **Patrones de archivos.** `.gitignore` y el escáner bloquean `Productos*.csv` y `Skill.txt`, sin nombres propios de ningún cliente.
 - **Licencia.** MIT en la raíz. `cotizador-app/` conserva la licencia MIT de la plantilla de Rayfin.
+
+## 009. Identidad de la app y recomendación para producción
+
+**Decisión:** las Functions llaman a Foundry y al SQL endpoint del Lakehouse con la **identidad de la app**, no con la del vendedor. El vendedor entra por SSO (Entra ID) y su token solo sirve para saber quién llama y para la base de datos de la app.
+
+- **Cómo funciona.** En una Fabric App, las conexiones externas de las Functions (`ctx.Tokens.AzureAI`, `ctx.Tokens.Sql`) usan la identidad de la app, que es la dueña del elemento de Fabric. El acceso a la base de datos de la app (`ctx.getDataClient()`) usa el token del vendedor y la política `claims.sub = owner_id`.
+- **Consecuencia.** No hace falta dar a los vendedores ningún rol sobre Foundry ni sobre el Lakehouse; solo acceso a la app. El catálogo es compartido, así que ver todo el catálogo con la identidad de la app es lo esperado.
+- **Lo que es de demostración.** La identidad de la app es la cuenta personal de quien desplegó, y `infra/foundry.ps1` le asigna `Cognitive Services OpenAI User` como `User`. Si esa persona se va o cambia de rol, la app deja de funcionar.
+- **Producción.** Que el dueño del elemento (la identidad de la app) sea un service principal y no una persona. El CLI admite desplegar como service principal (`rayfin login --service-principal`). `infra/foundry.ps1 -PrincipalObjectId <id> -PrincipalType ServicePrincipal` asigna el rol mínimo a esa identidad. Para ese principal: acceso de lectura al Lakehouse y pertenencia al workspace con el rol mínimo.
+- **Credenciales.** Las del service principal van en el almacén de secretos del pipeline o como credenciales federadas, nunca en el repositorio ni en la app.
+- **Atribución de consumo.** Como Foundry ve una sola identidad, el consumo por vendedor no se ve en Azure. Se registra el alias en la telemetría de la Function o se pone una puerta de enlace (por ejemplo API Management) con límites por usuario.
+- **A validar en el tenant.** Que los service principals puedan usar las API de Fabric (configuración del tenant), que puedan ser dueños de un elemento de Fabric App y qué rol necesitan en el workspace. Alternativa si no es posible: una cuenta de servicio dedicada, sin buzón y con acceso condicional.
