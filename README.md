@@ -23,7 +23,38 @@ Tabla `cotizacion_linea`:
 | `observaciones` | Diferencias de medida, calibre, presentación o marca; ⚠️ si requiere confirmación |
 | `descripcion_original`, `certeza`, `descripcion_catalogo` | Auditoría (opcionales en la interfaz) |
 
+## Cómo se ve
+
+Capturas con la lista y el catálogo sintéticos del repositorio (sin datos de ningún cliente). La interfaz tiene tema claro y oscuro. La app abre en la pestaña **Arquitectura**, con el diagrama interactivo y un botón para empezar una cotización.
+
+![Pestaña de inicio con la arquitectura interactiva](docs/img/app-arquitectura.png)
+
+| | |
+|---|---|
+| ![Pantalla inicial: subir foto, PDF o texto](docs/img/app-inicio.png) | ![El agente leyendo y buscando en el catálogo](docs/img/app-procesando.png) |
+| **1. Subir la lista.** Foto, PDF o texto pegado. | **2. El agente trabaja.** Lee, interpreta, busca, elige y valida. |
+| ![Propuesta de cotización con certeza por renglón](docs/img/app-propuesta.png) | ![Propuesta en tema oscuro](docs/img/app-propuesta-oscuro.png) |
+| **3. Revisar la propuesta.** SKU, cantidad, certeza y observaciones editables. | **Tema oscuro.** Mismos datos, mismos controles. |
+
+![Buscador para cambiar el artículo propuesto](docs/img/app-buscador.png)
+
 ## Arquitectura
+
+![Vista general de la arquitectura](docs/img/arquitectura-general.png)
+
+### Arquitectura interactiva
+
+[`docs/arquitectura.html`](docs/arquitectura.html) es un diagrama animado y autocontenido (un solo archivo, sin conexión a internet ni dependencias). Tiene cuatro recorridos paso a paso, **Cotizar una lista**, **Preparar el catálogo**, **Identidad y seguridad** y **Evolución opcional** (embeddings del catálogo, no incluidos en la solución actual), una vista general, tema claro y oscuro, y cada pieza se puede seleccionar para ver qué hace.
+
+**Descargar:** abre [`docs/arquitectura.html`](docs/arquitectura.html) en GitHub, pulsa **Download raw file** (el icono de descarga) y ábrelo con cualquier navegador. También funciona clonando el repositorio.
+
+![Recorrido animado: buscar candidatos en el Lakehouse](docs/img/arquitectura-flujo.png)
+
+Atajos: `←` `→` cambian de paso y la barra espaciadora reproduce o pausa. Con `?theme=dark` en la dirección abre en tema oscuro.
+
+**En la app:** la pestaña **Arquitectura** es la página de inicio de la Fabric App. Muestra este mismo archivo incrustado (en el build se publica como `/arquitectura.html`, con `?embed=1` oculta el encabezado propio y toma el tema de la app); `docs/arquitectura.html` sigue siendo la única fuente.
+
+### Resumen
 
 ```mermaid
 flowchart LR
@@ -48,7 +79,7 @@ cotizador-app/  Fabric App (Rayfin): Functions con el pipeline (packages/functio
 infra/          Scripts parametrizados: workspace, Lakehouse, Foundry, permisos y configuración de la app
 notebooks/      Carga y limpieza del catálogo (Latin-1, duplicados, atributos en mm)
 samples/        Catálogo sintético y su generador
-docs/           Decisiones de diseño y guion de demo
+docs/           Decisiones, resultados, guion de demo y la arquitectura interactiva (arquitectura.html)
 tools/          Escáner de datos sensibles, hooks y ejecución local del pipeline
 ```
 
@@ -135,6 +166,7 @@ Qué no se versiona y cómo se garantiza:
 - [x] Fase 3: proyecto Rayfin y Function `procesarLista` (el contrato tipado `types.ts` se regenera con `npm run dev` en la fase 4)
 - [x] Fase 4: interfaz, datos de cotizaciones y despliegue
 - [x] Fase 5: pruebas con listas sintéticas
-- [ ] Fase 6: guion de demo y publicación
+- [x] Fase 6 (parte 1): guion de demo, rediseño de la interfaz, arquitectura interactiva (también como pestaña de inicio de la app) y la evolución opcional de embeddings documentada
+- [ ] Fase 6 (parte 2): licencia, revisión final del historial y publicación
 
 

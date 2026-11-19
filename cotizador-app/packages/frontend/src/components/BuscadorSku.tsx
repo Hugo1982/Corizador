@@ -53,15 +53,15 @@ export function BuscadorSku({ textoOriginal, alternativas, onElegir, onCerrar }:
   }, [consulta]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-24" onClick={onCerrar}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-[var(--scrim)] p-4 pt-24 backdrop-blur-[2px]" onClick={onCerrar}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Buscar otro artículo del catálogo"
-        className="w-full max-w-xl rounded-lg border border-border bg-popover text-popover-foreground shadow-lg"
+        className="w-full max-w-xl animate-fade-up overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-modal"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2 border-b border-border bg-secondary px-4 py-3">
           <Search className="size-4 text-muted-foreground" aria-hidden />
           <input
             ref={input}
@@ -88,7 +88,7 @@ export function BuscadorSku({ textoOriginal, alternativas, onElegir, onCerrar }:
                     <button
                       type="button"
                       onClick={() => onElegir({ sku: a.sku, descripcion: a.descripcion, presentacion: null })}
-                      className="flex w-full flex-col rounded-md px-2 py-2 text-left hover:bg-accent"
+                      className="flex w-full flex-col rounded-lg px-2 py-2 text-left transition-colors hover:bg-accent"
                     >
                       <span className="text-sm">{a.descripcion}</span>
                       <span className="text-xs text-muted-foreground">SKU {a.sku}</span>
@@ -104,7 +104,7 @@ export function BuscadorSku({ textoOriginal, alternativas, onElegir, onCerrar }:
                 <button
                   type="button"
                   onClick={() => onElegir({ sku: p.sku, descripcion: p.descripcion, presentacion: p.presentacion })}
-                  className="flex w-full flex-col rounded-md px-2 py-2 text-left hover:bg-accent"
+                  className="flex w-full flex-col rounded-lg px-2 py-2 text-left transition-colors hover:bg-accent"
                 >
                   <span className="text-sm">{p.descripcion}</span>
                   <span className="text-xs text-muted-foreground">

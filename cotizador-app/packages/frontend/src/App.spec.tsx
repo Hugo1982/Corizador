@@ -61,12 +61,14 @@ const dosLineas = () =>
     { cantidad: null, texto_original: 'furrin #22', sku: 'DEMO-000009', descripcion_catalogo: 'GYPSUM FURRING 2.1/2" #20', certeza: 'Media', observaciones: '⚠️ Solicitado #22; disponible #20.', revisar: true },
   ]);
 
-function montar() {
-  return render(
+function montar(irANueva = true) {
+  const r = render(
     <AuthContext.Provider value={auth}>
       <App />
     </AuthContext.Provider>,
   );
+  if (irANueva) fireEvent.click(screen.getByRole('tab', { name: 'Nueva cotización' }));
+  return r;
 }
 
 async function pegarYProcesar() {
@@ -77,6 +79,30 @@ async function pegarYProcesar() {
 describe('Cotizador', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('abre en la arquitectura como página de inicio y permite empezar una cotización', () => {
+    montar(false);
+    expect(screen.getByRole('tab', { name: 'Arquitectura' })).toHaveAttribute('aria-selected', 'true');
+    const marco = screen.getByTitle('Arquitectura del cotizador con IA');
+    expect(marco.getAttribute('src')).toMatch(/^\/arquitectura\.html\?embed=1&theme=(light|dark)$/);
+    expect(screen.queryByRole('button', { name: 'Procesar lista' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Empezar una cotización/ }));
+    expect(screen.getByRole('tab', { name: 'Nueva cotización' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Procesar lista' })).toBeDisabled();
+  });
+
+  it('ajusta el alto del marco cuando la arquitectura lo informa y ignora otros orígenes', () => {
+    montar(false);
+    const marco = screen.getByTitle('Arquitectura del cotizador con IA') as HTMLIFrameElement;
+    act(() => {
+      window.dispatchEvent(new MessageEvent('message', { data: { tipo: 'arquitectura:alto', alto: 1234 }, origin: window.location.origin, source: marco.contentWindow }));
+    });
+    expect(marco.style.height).toBe('1234px');
+    act(() => {
+      window.dispatchEvent(new MessageEvent('message', { data: { tipo: 'arquitectura:alto', alto: 2000 }, origin: 'https://otro.example', source: marco.contentWindow }));
+    });
+    expect(marco.style.height).toBe('1234px');
   });
 
   it('muestra el título, el aviso de datos de demostración y el alias del vendedor', () => {

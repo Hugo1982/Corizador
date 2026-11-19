@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura · Cotizador con IA sobre Microsoft Fabric</title>
+<script>
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const t = q.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+    if (q.get('embed') === '1' && parent !== window) document.documentElement.setAttribute('data-embed', '');
+  })();
+</script>
+<style>
+:root,[data-theme="light"]{
+color-scheme:light;
+--bg:#f3f6fa;--bg2:#e9eff6;--card:#ffffff;--card2:#eef3fa;--hover:#e6f0fa;
+--border:#dde3ea;--border2:#c2cddb;--text:#201f1e;--text2:#3b3a39;--muted:#605e5c;--faint:#6b6a68;
+--accent:#0078d4;--accent2:#0f6cbd;--on-accent:#ffffff;--accentg:linear-gradient(135deg,#0078d4,#2ba3f0);
+--ok:#107c10;--mid:#9a5b00;--hi:#d83b01;--purple:#5c2d91;--teal:#00828c;
+--glow:rgba(0,120,212,.22);--shade:rgba(0,40,90,.25);
+--hero:linear-gradient(120deg,#002b52 0%,#0078d4 70%,#2ba3f0 100%);
+--elev:0 2px 10px rgba(0,40,90,.08);--pop:0 10px 30px rgba(0,40,90,.18);
+}
+[data-theme="dark"]{
+color-scheme:dark;
+--bg:#0f1722;--bg2:#131c2a;--card:#1a2433;--card2:#1f2b3d;--hover:#243348;
+--border:#2d3b52;--border2:#3d4e68;--text:#e6ebf2;--text2:#c3cfdf;--muted:#9fb0c6;--faint:#8396ae;
+--accent:#4da6ff;--accent2:#6cb8ff;--on-accent:#0b1220;--accentg:linear-gradient(135deg,#0b5cad,#4da6ff);
+--ok:#6ccb5f;--mid:#ffc83d;--hi:#ff8a65;--purple:#b79ced;--teal:#3fd0da;
+--glow:rgba(77,166,255,.28);--shade:rgba(255,255,255,.12);
+--hero:linear-gradient(120deg,#0a1b30 0%,#0b4d8c 70%,#1b78c2 100%);
+--elev:0 2px 12px rgba(0,0,0,.35);--pop:0 10px 30px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+.hero{background:var(--hero);color:#fff;box-shadow:0 4px 18px var(--shade)}
+.hero-in{max-width:1320px;margin:0 auto;padding:16px 22px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mark{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);display:grid;place-items:center;flex:none}
+.mark svg{width:22px;height:22px}
+.sep{width:1px;height:36px;background:rgba(255,255,255,.4)}
+.hero h1{margin:0;font-size:18px;font-weight:620;letter-spacing:-.01em}
+.hero p{margin:2px 0 0;font-size:12.5px;opacity:.9}
+.hero .ctl{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+.pillbtn{cursor:pointer;font-size:12.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.6);border-radius:20px;padding:6px 14px;transition:all .15s;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.pillbtn:hover{background:#fff;color:#0f6cbd}
+
+.wrap{max-width:1320px;margin:0 auto;padding:18px 22px 28px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:9px 16px;font-size:13px;font-weight:640;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.tab:hover{color:var(--text2)}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent2)}
+.tab small{font-weight:600;color:var(--faint);margin-left:6px}
+
+/* incrustado en la app (?embed=1): sin encabezado propio y con el fondo de la app */
+[data-embed] .hero{display:none}
+html[data-embed]{color-scheme:normal}
+[data-embed] body{background:transparent}
+[data-embed] .wrap{max-width:none;padding:0 0 8px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--elev)}
+.diagram{padding:12px 14px 8px;position:relative}
+.diagram svg{display:block;width:100%;height:auto}
+.eyebrow{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:700}
+
+/* diagrama */
+.zone{fill:var(--card2);stroke:var(--border2);stroke-dasharray:5 5;opacity:.7}
+.zone.bar{fill:color-mix(in srgb,var(--accent) 9%,transparent);stroke:var(--accent2);stroke-dasharray:none;opacity:1}
+.zlabel{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;fill:var(--faint)}
+.node{cursor:pointer;transition:opacity .35s}
+.node rect.body{fill:var(--card);stroke:var(--border2);stroke-width:1.2;transition:stroke .3s,filter .3s}
+.node .ntitle{font-size:14.5px;font-weight:700;fill:var(--text)}
+.node .nsub{font-size:12px;fill:var(--muted)}
+.node .ico{fill:none;stroke:var(--accent2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.node .tag rect{fill:var(--card2);stroke:var(--border)}
+.node .tag text{font-size:10.5px;font-weight:700;fill:var(--text2)}
+.node[data-kind="cliente"] .kbar,.node[data-kind="cliente"] .ico{fill:var(--accent2);stroke:var(--accent2)}
+.k-cliente{--kc:var(--accent2)}.k-funcion{--kc:var(--accent)}.k-ia{--kc:var(--purple)}.k-datos{--kc:var(--teal)}.k-seguridad{--kc:var(--mid)}.k-opcional{--kc:var(--muted)}
+.node[data-kind="opcional"] rect.body{stroke-dasharray:6 4;stroke:var(--muted)}
+.zone.opt{fill:transparent;stroke:var(--muted);opacity:.9}
+.node .kbar{fill:var(--kc)}
+.node .ico{stroke:var(--kc)}
+.node .ring{fill:none;stroke:var(--kc);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.dim .node,.node.dim{opacity:.42}
+.node.on{opacity:1}
+.node.on rect.body{stroke:var(--kc);stroke-width:2;filter:drop-shadow(0 0 9px var(--glow))}
+.node.on .ring{animation:ring 1.9s ease-out infinite}
+@keyframes ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.07,1.16)}}
+.node:focus-visible rect.body{stroke:var(--accent2);stroke-width:2.5}
+.edge{fill:none;stroke:var(--border2);stroke-width:1.6;transition:stroke .3s,opacity .3s}
+.edge.sec,.edge.opt{stroke-dasharray:3 5}
+.edge.on{stroke:var(--accent);stroke-width:2.4;stroke-dasharray:7 6;animation:dash .9s linear infinite}
+.edge.on.rev{animation-direction:reverse}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.dim .edge:not(.on){opacity:.35}
+.pkt{fill:var(--accent);stroke:var(--card);stroke-width:1.5;filter:drop-shadow(0 0 4px var(--glow))}
+.elabel rect{fill:var(--card);stroke:var(--accent);stroke-width:1}
+.elabel text{font-size:11.5px;font-weight:700;fill:var(--accent2)}
+.elabel{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.arrow{fill:var(--border2)}.arrow.on{fill:var(--accent)}
+
+/* panel */
+.panel{padding:16px 18px 16px;display:grid;grid-template-columns:440px minmax(0,1fr);gap:24px}
+@media (max-width:980px){.panel{grid-template-columns:1fr;gap:14px}}
+.controls{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.btn{cursor:pointer;border:1px solid var(--border2);background:var(--card);border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:640;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accentg);color:var(--on-accent);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:14px;height:14px}
+.spacer{flex:1}
+.counter{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.progress{height:3px;border-radius:3px;background:var(--bg2);overflow:hidden;margin:0 0 12px}
+.progress i{display:block;height:100%;width:0;background:var(--accentg)}
+.progress.run i{animation:prog var(--dur,6s) linear forwards}
+@keyframes prog{to{width:100%}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;max-height:340px;overflow:auto}
+.steps button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;border:1px solid transparent;background:none;border-radius:9px;padding:6px 8px;cursor:pointer;font-size:12.5px;color:var(--muted);transition:all .15s}
+.steps button:hover{background:var(--hover);color:var(--text2)}
+.steps .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;border:1px solid var(--border2);background:var(--card);flex:none;font-variant-numeric:tabular-nums}
+.steps li[data-done="1"] .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.steps li[aria-current="step"] button{background:var(--card2);border-color:var(--border2);color:var(--text);font-weight:640}
+.steps li[aria-current="step"] .n{background:var(--accentg);border-color:transparent;color:var(--on-accent)}
+.detail{border-left:1px solid var(--border);padding:2px 0 0 24px;animation:fade .35s ease both;min-width:0}
+@media (max-width:980px){.detail{border-left:0;border-top:1px solid var(--border);padding:12px 0 0}}
+.detail h2{font-size:18px;margin:2px 0 6px;font-weight:680;letter-spacing:-.01em}
+.detail p{margin:0 0 8px;color:var(--text2)}
+.detail ul{margin:0 0 10px;padding-left:18px;color:var(--text2)}
+.detail li{margin:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--card2);color:var(--accent2);white-space:nowrap}
+.chip.ia{color:var(--purple);background:color-mix(in srgb,var(--purple) 14%,transparent)}
+.chip.datos{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.chip.seg{color:var(--mid);background:color-mix(in srgb,var(--mid) 14%,transparent)}
+.chip.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.chip.opt{color:var(--muted);background:transparent;border:1px dashed var(--border2)}
+pre.ej{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);font:12px/1.5 Consolas,"Courier New",monospace;color:var(--text2);white-space:pre-wrap;word-break:break-word}
+.back{margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:10px 4px 6px;font-size:11.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.foot{margin-top:16px;text-align:center;color:var(--faint);font-size:11.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.edge.on,.node.on .ring,.elabel,.detail{animation:none}.progress.run i{animation-duration:.001s}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+    <span class="sep" aria-hidden="true"></span>
+    <div>
+      <h1>Arquitectura del cotizador con IA</h1>
+      <p>Fabric App + Microsoft Foundry + Lakehouse: de una foto de la lista al SKU más próximo del catálogo</p>
+    </div>
+    <div class="ctl">
+      <button class="pillbtn" id="tema" type="button" aria-label="Cambiar tema">Tema</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Recorridos" id="tabs"></div>
+
+  <div class="grid">
+    <section class="card diagram" aria-label="Diagrama de arquitectura">
+      <svg id="svg" viewBox="0 52 1240 672" role="img" aria-labelledby="svgt svgd">
+        <title id="svgt">Arquitectura del cotizador con IA</title>
+        <desc id="svgd">El navegador del vendedor llama a Functions de una Fabric App. Las Functions usan modelos de Foundry y consultan un Lakehouse con el catálogo; las cotizaciones se guardan en una base de datos de la app.</desc>
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0 1 9 5 0 9z"/></marker>
+          <marker id="aron" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow on" d="M0 1 9 5 0 9z"/></marker>
+        </defs>
+        <g id="zones"></g>
+        <g id="edges"></g>
+        <g id="nodes"></g>
+        <g id="packets"></g>
+        <g id="labels"></g>
+      </svg>
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--accent2)"></i>Cliente</span>
+        <span><i style="background:var(--accent)"></i>Function de la app</span>
+        <span><i style="background:var(--purple)"></i>Modelos de IA</span>
+        <span><i style="background:var(--teal)"></i>Datos</span>
+        <span><i style="background:var(--mid)"></i>Identidad</span>
+        <span><i style="border:1.5px dashed var(--muted)"></i>Opcional (no incluido)</span>
+        <span>Haz clic en una pieza para ver qué hace</span>
+      </div>
+    </section>
+
+    <aside class="card panel" aria-label="Pasos y detalle">
+      <div class="pleft">
+      <div class="controls">
+        <button class="btn primary" id="play" type="button"></button>
+        <button class="btn" id="prev" type="button" aria-label="Paso anterior">&larr; Anterior</button>
+        <button class="btn" id="next" type="button" aria-label="Paso siguiente">Siguiente &rarr;</button>
+        <button class="btn" id="all" type="button" aria-pressed="false">Vista general</button>
+        <span class="spacer"></span>
+        <span class="counter" id="counter" aria-hidden="true"></span>
+      </div>
+      <div class="progress" id="progress" aria-hidden="true"><i></i></div>
+      <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </aside>
+  </div>
+
+  <p class="foot">Diagrama ilustrativo. No contiene datos de clientes ni identificadores de ambiente. Atajos: ← → cambian de paso, espacio reproduce o pausa.</p>
+</main>
+<script>
+'use strict';
+/* ---------- Datos del diagrama ---------- */
+const ICONS = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  spark: '<path d="M11 3l1.8 4.8L17.5 9.5l-4.7 1.7L11 16l-1.8-4.8L4.5 9.5l4.7-1.7z"/><path d="M19 14l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16.5 9 5 9-5"/>',
+  file: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  nb:       '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  vec:      '<circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M7.5 8.5l3 3M15.5 7.5l-2.5 4M10.5 14.5l-3 2.5M13.5 14.5l3 2.5"/>'
+};
+
+const ZONES = [
+  { x: 20,  y: 70,  w: 250, h: 300, label: 'Navegador del vendedor' },
+  { x: 310, y: 70,  w: 330, h: 565, label: 'Fabric App (Rayfin)' },
+  { x: 700, y: 70,  w: 300, h: 210, label: 'Microsoft Foundry' },
+  { x: 700, y: 310, w: 520, h: 245, label: 'Fabric Lakehouse' },
+  { x: 1030, y: 70, w: 190, h: 210, label: 'Principios', note: ['Sin llaves ni cadenas de', 'conexión: Entra ID en cada', 'salto.', '', 'La identidad del usuario', 'llega hasta el dato.', '', 'La IA propone; el', 'vendedor confirma.'] },
+  { x: 700, y: 575, w: 520, h: 60, label: 'Opcional · según la complejidad de las listas', opt: true, ny: 36, note: ['Si las listas traen jerga o descripciones libres, se pueden agregar', 'embeddings del catálogo para buscar por significado.'] },
+  { x: 20, y: 660, w: 1200, h: 52, label: '', bar: 'Capacidad de Fabric (F-SKU): la Fabric App, el Lakehouse y la base de datos corren aquí.' }
+];
+
+const NODES = {
+  vendedor: { x: 40,  y: 100, w: 210, h: 70,  kind: 'cliente',   icon: 'user',    t: 'Vendedor', s: ['Foto, PDF o texto de la lista'],
+    info: { d: 'Quien atiende al cliente. Recibe una nota a mano, un PDF o un mensaje y necesita cotizar rápido.', b: ['No necesita conocer el catálogo ni los SKU.', 'Su alias se toma del inicio de sesión, no se teclea.'], chips: [['Usuario del tenant', 'seg']] } },
+  web:      { x: 40,  y: 205, w: 210, h: 140, kind: 'cliente',   icon: 'monitor', t: 'App web (React)', s: ['Sube la lista, revisa la', 'propuesta y guarda'], tags: ['React', 'Vite', 'Tailwind'],
+    info: { d: 'Interfaz alojada por la Fabric App (hosting estático). Se ejecuta en el navegador del vendedor.', b: ['Reduce las fotos a 1800 px antes de enviarlas.', 'Un PDF con texto se envía como texto; uno escaneado, como imágenes de sus páginas (hasta 8).', 'Muestra la propuesta: cantidad, artículo, certeza y observaciones editables.'], chips: [['Hosting estático de Rayfin', ''], ['Tema claro y oscuro', '']] } },
+  entra:    { x: 40,  y: 405, w: 210, h: 80,  kind: 'seguridad', icon: 'shield',  t: 'Microsoft Entra ID', s: ['Inicio de sesión y token'],
+    info: { d: 'Autentica al vendedor y emite el token que viaja hasta las Functions.', b: ['De los claims del token sale el alias del vendedor.', 'Las Functions usan la identidad del usuario para llegar a Foundry y al Lakehouse.'], chips: [['Sin llaves', 'seg'], ['RBAC mínimo', 'seg']] } },
+  proc:     { x: 330, y: 100, w: 290, h: 110, kind: 'funcion',   icon: 'bolt',    t: 'procesarLista', s: ['Orquesta el agente en 5 etapas:', 'lee, interpreta, busca, elige, valida'], tags: ['Function', '5 etapas'],
+    info: { d: 'Function que recibe la lista y devuelve la propuesta de cotización con certeza y observaciones por renglón.', b: ['Las cuentas las hace el código, no el modelo (fracciones, calibres, tolerancias).', 'Límites por invocación: 8 archivos, 60 000 caracteres de texto, 200 renglones.', 'Una lista de 20 renglones tarda entre 20 y 40 segundos.'], chips: [['TypeScript', ''], ['AudienceType.AzureAI', 'ia'], ['AudienceType.Sql', 'datos']] } },
+  find:     { x: 330, y: 235, w: 290, h: 70,  kind: 'funcion',   icon: 'bolt',    t: 'buscarProductos', s: ['Busca otro artículo en el catálogo'],
+    info: { d: 'Alimenta el buscador de "Cambiar artículo" cuando el vendedor no está de acuerdo con la propuesta.', b: ['Busca por palabras de la descripción o por SKU.', 'El cambio queda anotado en las observaciones.'], chips: [['SQL de solo lectura', 'datos']] } },
+  save:     { x: 330, y: 330, w: 290, h: 80,  kind: 'funcion',   icon: 'bolt',    t: 'guardarCotizacion', s: ['Alias del token · SKU validados'],
+    info: { d: 'Guarda la cotización como cabecera y renglones.', b: ['El alias sale de ctx.getClaims(), nunca de un valor que mande el navegador.', 'Cada SKU se valida contra el catálogo antes de guardar.', 'Si un renglón falla, se borra la cabecera para no dejar una cotización a medias.'], chips: [['Alias del token', 'seg']] } },
+  db:       { x: 330, y: 435, w: 290, h: 80,  kind: 'datos',     icon: 'db',      t: 'Base de datos de la app', s: ['Cotizacion · CotizacionLinea'], tags: ['Fabric SQL'],
+    info: { d: 'Base de datos de la Fabric App con las cotizaciones guardadas.', b: ['Cada registro lleva el dueño (owner_id) y el alias del vendedor.', 'Política de datos: claims.sub = owner_id, así cada vendedor ve solo lo suyo.'], chips: [['Política por usuario', 'seg']] } },
+  gpt54:    { x: 720, y: 105, w: 260, h: 75,  kind: 'ia',        icon: 'spark',   t: 'gpt-5.4 · extracción', s: ['Lee fotos y PDF con visión'],
+    info: { d: 'Modelo de Foundry que transcribe la lista: devuelve el texto original, la lectura probable y si el renglón es legible.', b: ['Probado con una nota manuscrita de 19 renglones: 19/19 cantidades correctas.', 'Recibe el vocabulario de sinónimos del catálogo para leer mejor la jerga.'], chips: [['Visión', 'ia'], ['Despliegue "extraccion"', 'ia']] } },
+  mini:     { x: 720, y: 190, w: 260, h: 75,  kind: 'ia',        icon: 'spark',   t: 'gpt-5.4-mini · decisión', s: ['Interpreta medidas y elige el SKU'],
+    info: { d: 'Modelo ligero para dos tareas: convertir cada renglón en tipo, medidas y acabado, y elegir el SKU más próximo entre los candidatos.', b: ['Devuelve las medidas como texto; el código las convierte a milímetros.', 'Siempre propone el SKU más próximo y explica la diferencia en las observaciones.'], chips: [['Despliegue "seleccion"', 'ia']] } },
+  lake:     { x: 720, y: 345, w: 480, h: 96,  kind: 'datos',     icon: 'layers',  t: 'Lakehouse del catálogo', s: ['Tablas Delta con endpoint SQL'], tags: ['dim_producto', 'atributos', 'sinónimos', 'calibres'],
+    info: { d: 'El catálogo existente del cliente, limpio y con atributos extraídos (tipo, medidas, acabado). Es la fuente de verdad de los SKU.', b: ['La app compara contra el catálogo sin copiarlo a otro lado.'], chips: [['Delta', 'datos'], ['Endpoint SQL', 'datos']] } },
+  nb:       { x: 720, y: 470, w: 480, h: 70,  kind: 'datos',     icon: 'nb',      t: 'Notebook de preparación del catálogo', s: ['Normaliza, deduplica y extrae atributos'],
+    info: { d: 'Notebook de Fabric que prepara el catálogo existente: normaliza el texto, deduplica SKU y extrae atributos con reglas.', b: ['Genera dim_producto, dim_producto_atributos, dim_sinonimos, dim_calibre y un registro de conflictos.', 'Se puede volver a ejecutar cuando cambia el catálogo.'], chips: [['PySpark', 'datos']] } },
+  emb:      { x: 330, y: 545, w: 290, h: 80,  kind: 'opcional',  icon: 'vec',     t: 'Embeddings del catálogo', s: ['Vectores para buscar por significado'], tags: ['Opcional', 'No incluido hoy'],
+    info: { d: 'Índice opcional de vectores de los productos del catálogo, guardado en la base de datos de la app. No forma parte de la solución actual.', b: ['Sirve para encontrar productos por significado cuando el renglón trae jerga o descripciones libres.', 'Se agregaría solo si una evaluación con listas reales muestra que mejora la precisión.', 'Depende de la complejidad de los documentos de cotización que reciba el vendedor.'], chips: [['Opcional', 'opt'], ['Embeddings', 'ia']] } }
+};
+
+const EDGES = {
+  e1:  { d: 'M145 170 L145 205',                        a: 'vendedor', b: 'web' },
+  e2:  { d: 'M145 345 L145 405',                        a: 'web',      b: 'entra' },
+  e3:  { d: 'M250 235 C 295 235, 295 155, 330 155',     a: 'web',      b: 'proc' },
+  e7:  { d: 'M250 275 C 295 275, 295 270, 330 270',     a: 'web',      b: 'find' },
+  e9:  { d: 'M250 315 C 295 315, 295 355, 330 355',     a: 'web',      b: 'save' },
+  e14: { d: 'M250 445 C 300 445, 295 395, 330 395',     a: 'entra',    b: 'save', sec: true },
+  e4:  { d: 'M620 135 C 665 135, 680 142, 720 142',     a: 'proc',     b: 'gpt54' },
+  e5:  { d: 'M620 175 C 670 175, 680 227, 720 227',     a: 'proc',     b: 'mini' },
+  e6:  { d: 'M620 195 C 680 195, 670 370, 720 370',     a: 'proc',     b: 'lake' },
+  e8:  { d: 'M620 270 C 670 270, 670 395, 720 395',     a: 'find',     b: 'lake' },
+  e11: { d: 'M620 370 C 670 370, 670 418, 720 418',     a: 'save',     b: 'lake' },
+  e10: { d: 'M475 410 L475 435',                        a: 'save',     b: 'db' },
+  e13: { d: 'M800 470 L800 441',                        a: 'nb',       b: 'lake', lp: [885, 456] },
+  e15: { d: 'M620 188 C 672 188, 676 570, 620 570',     a: 'proc',     b: 'emb',  opt: true, lp: [668, 450] },
+  e16: { d: 'M720 505 C 676 505, 672 600, 620 600',     a: 'nb',       b: 'emb',  opt: true }
+};
+
+const OVERVIEW = {
+  t: 'Qué hace cada pieza',
+  d: 'El vendedor sube la lista y el agente la lee, busca en el catálogo y propone el SKU más próximo. Nada se guarda hasta que una persona lo confirma.',
+  b: [
+    'App web: sube la lista, muestra la propuesta y guarda.',
+    'Functions de la Fabric App: orquestan al agente y guardan la cotización.',
+    'Foundry: gpt-5.4 lee la lista; gpt-5.4-mini interpreta y elige.',
+    'Lakehouse: el catálogo existente, consultado por SQL, sin copiarlo.',
+    'Base de datos de la app: cotizaciones con alias y política por usuario.',
+    'Opcional (no incluido): embeddings del catálogo para buscar por significado, si las listas son muy complejas.'
+  ],
+  chips: [['Sin llaves', 'seg'], ['Revisión humana', 'ok'], ['Capacidad de Fabric', '']]
+};
+
+/* ---------- Recorridos ---------- */
+const SCENARIOS = [
+  { id: 'cotizar', name: 'Cotizar una lista', steps: [
+    { t: 'El vendedor sube la lista', nodes: ['vendedor', 'web'], edges: [{ id: 'e1', l: 'foto · PDF · texto' }],
+      d: 'Una nota a mano, un PDF o un mensaje pegado. La app prepara los archivos en el navegador antes de enviarlos.',
+      b: ['Las fotos se reducen a 1800 px (JPEG).', 'Un PDF con texto se envía como texto; uno escaneado, como imágenes de sus páginas.'],
+      chips: [['Hasta 8 archivos', ''], ['Sin cargar nada al servidor todavía', '']] },
+    { t: 'La app invoca la Function', nodes: ['web', 'proc', 'entra'], edges: [{ id: 'e3', l: 'archivos y texto' }, { id: 'e2', l: 'token' }],
+      d: 'La llamada a procesarLista viaja con la identidad del usuario. La Function valida límites y arranca el agente.',
+      b: ['Máximo 200 renglones y 60 000 caracteres de texto.', 'El host corta la ejecución a los 250 s.'],
+      chips: [['Identidad del usuario', 'seg']] },
+    { t: 'Extraer: leer la lista', nodes: ['proc', 'gpt54'], edges: [{ id: 'e4', l: 'imágenes → texto' }],
+      d: 'gpt-5.4 con visión transcribe cada renglón y marca los que no se pueden leer.',
+      b: ['Devuelve texto_original, lectura_probable y legible.', 'Recibe el vocabulario de sinónimos del catálogo (por ejemplo, "galu." = galvanizado).'],
+      chips: [['gpt-5.4', 'ia'], ['Visión', 'ia']],
+      ej: '"22 tubos de 3/4 x 3/4 x 1.5 galv."\n→ { cantidad: 22, legible: true,\n    lectura_probable: "tubo 3/4 x 3/4 x 1.5 galvanizado" }' },
+    { t: 'Interpretar medidas y acabado', nodes: ['proc', 'mini'], edges: [{ id: 'e5', l: 'renglón → atributos' }],
+      d: 'gpt-5.4-mini convierte cada renglón en tipo de producto, medidas como texto y acabado. El código hace las cuentas.',
+      b: ['Fracción = pulgadas; número simple = milímetros.', 'Calibre → espesor con la tabla de calibres del catálogo.'],
+      chips: [['gpt-5.4-mini', 'ia']],
+      ej: '{ tipo: "TUBO INDUSTRIAL", ancho: "3/4",\n  alto: "3/4", espesor: "1.5", acabado: "GALVA" }\n→ código: 19.05 × 19.05 × 1.5 mm' },
+    { t: 'Buscar candidatos en el Lakehouse', nodes: ['proc', 'lake'], edges: [{ id: 'e6', l: 'SQL: hasta 5 candidatos' }],
+      d: 'Consulta SQL determinista, de lo más estricto a lo más amplio, hasta reunir candidatos por renglón.',
+      b: ['Tolerancia del 8 % (mínimo 2.5 mm); un rectángulo 1x2 equivale a 2x1.', 'Si no hay exacto, se relaja de a poco; la medida más cercana siempre aparece.'],
+      chips: [['Sin modelo', ''], ['AudienceType.Sql', 'datos']],
+      ej: 'WHERE tipo = \'TUBO INDUSTRIAL\'\n  AND ABS(ancho_mm - 19.05) <= 19.05 * 0.08\nORDER BY diferencia ASC' },
+    { t: 'Elegir el SKU más próximo', nodes: ['proc', 'mini'], edges: [{ id: 'e5', l: 'candidatos → decisión' }],
+      d: 'gpt-5.4-mini elige entre los candidatos y explica la diferencia. Nunca responde "no disponible": siempre propone el más cercano.',
+      b: ['En calibres gana la menor diferencia de espesor.', 'Si hay empate, la certeza nunca es Alta.'],
+      chips: [['gpt-5.4-mini', 'ia']],
+      ej: '{ sku: "SKU-000029", certeza: "Media",\n  observaciones: "Catálogo 18x18 mm; pediste\n  3/4 pulgada (19.05 mm). Confirma." }' },
+    { t: 'Validar y puntuar', nodes: ['proc', 'lake'], edges: [{ id: 'e6', l: 'SKU existe en catálogo', rev: true }],
+      d: 'Cada SKU propuesto se comprueba contra el catálogo y el código fija la certeza.',
+      b: ['Alta: coincidencia exacta sin ambigüedad.', 'Media: hay una diferencia o un dato por confirmar.', 'Baja: la lectura o la medida es dudosa.'],
+      chips: [['Alta', 'ok'], ['Media', 'seg'], ['Baja', '']] },
+    { t: 'El vendedor revisa y ajusta', nodes: ['web', 'find', 'lake'], edges: [{ id: 'e7', l: 'cambiar artículo' }, { id: 'e8', l: 'búsqueda' }],
+      d: 'La propuesta llega a la pantalla con los renglones por revisar marcados. El vendedor corrige cantidad, artículo u observaciones.',
+      b: ['Puede buscar otro SKU en el catálogo completo.', 'No se puede guardar con renglones sin cantidad o sin artículo.'],
+      chips: [['Revisión humana', 'ok']] },
+    { t: 'Guardar la cotización', nodes: ['web', 'save', 'db', 'lake', 'entra'], edges: [{ id: 'e9', l: 'renglones' }, { id: 'e14', l: 'alias del token' }, { id: 'e11', l: 'valida SKU' }, { id: 'e10', l: 'cabecera + renglones' }],
+      d: 'guardarCotizacion crea la cabecera y los renglones con SKU, cantidad, alias del vendedor y observaciones.',
+      b: ['El alias sale del token, no del navegador.', 'Política por usuario: cada vendedor ve solo sus cotizaciones.'],
+      chips: [['SKU · cantidad · alias · observaciones', 'ok']],
+      ej: 'Cotizacion      { vendedor_alias, owner_id, origen }\nCotizacionLinea × N { sku, cantidad,\n  vendedor_alias, observaciones, certeza }' }
+  ] },
+  { id: 'catalogo', name: 'Preparar el catálogo', steps: [
+    { t: 'El notebook prepara el catálogo', nodes: ['nb'], edges: [],
+      d: 'Un notebook de Fabric toma el catálogo existente, normaliza el texto, deduplica SKU y extrae atributos con reglas: tipo, medidas, espesor, acabado, línea.',
+      b: ['Convierte calibres a milímetros con la tabla Manufacturers\' Standard Gauge.', 'Registra los conflictos y un log de cada ejecución.'],
+      chips: [['PySpark', 'datos']] },
+    { t: 'Se publican las tablas Delta', nodes: ['nb', 'lake'], edges: [{ id: 'e13', l: 'tablas Delta' }],
+      d: 'Quedan dim_producto, dim_producto_atributos, dim_sinonimos, dim_calibre, dim_producto_conflictos y carga_log.',
+      b: ['Se puede volver a ejecutar cuando cambia el catálogo.', 'Las Functions siempre consultan la versión publicada.'],
+      chips: [['Delta', 'datos']] },
+    { t: 'La Function lo consulta por SQL', nodes: ['proc', 'lake'], edges: [{ id: 'e6', l: 'consulta SQL' }],
+      d: 'El endpoint SQL del Lakehouse responde a las Functions con la identidad del usuario. No hay cadenas de conexión ni llaves.',
+      b: ['La app compara los datos entrantes contra el catálogo existente, sin duplicarlo.'],
+      chips: [['AudienceType.Sql', 'datos']] }
+  ] },
+  { id: 'seguridad', name: 'Identidad y seguridad', steps: [
+    { t: 'Inicio de sesión con Entra ID', nodes: ['web', 'entra', 'vendedor'], edges: [{ id: 'e2', l: 'inicio de sesión' }],
+      d: 'El vendedor entra con su cuenta del tenant. No hay usuarios ni contraseñas propios de la app.',
+      b: ['El token identifica al usuario en todas las llamadas.'], chips: [['Entra ID', 'seg']] },
+    { t: 'Functions con la identidad del usuario', nodes: ['web', 'proc', 'entra'], edges: [{ id: 'e3', l: 'token del usuario' }, { id: 'e14', l: 'claims', sec: true }],
+      d: 'Las Functions reciben el token y lo usan para llamar a los demás servicios en nombre del usuario.',
+      b: ['El alias se calcula en el servidor, con ctx.getClaims().'], chips: [['Claims validados', 'seg']] },
+    { t: 'Foundry sin llaves', nodes: ['proc', 'gpt54', 'mini'], edges: [{ id: 'e4', l: 'AudienceType.AzureAI' }, { id: 'e5', l: 'AudienceType.AzureAI' }],
+      d: 'Los modelos se invocan con Entra ID y control de acceso por rol. El recurso de Foundry no tiene claves habilitadas.',
+      b: ['Rol mínimo sobre el recurso de Foundry.', 'Nada de secretos en el código.'], chips: [['Sin llaves', 'seg'], ['RBAC', 'seg']] },
+    { t: 'Lakehouse y base de datos con la misma identidad', nodes: ['proc', 'lake', 'save', 'db'], edges: [{ id: 'e6', l: 'AudienceType.Sql' }, { id: 'e10', l: 'owner_id = sub' }],
+      d: 'El Lakehouse se consulta con la identidad del usuario. En la base de datos de la app una política limita cada registro a su dueño.',
+      b: ['Política: claims.sub = owner_id.', 'En producción se restringe además la escritura a la Function.'], chips: [['Política por usuario', 'seg']] },
+    { t: 'La IA propone, el vendedor decide', nodes: ['web', 'save'], edges: [{ id: 'e9', l: 'solo lo confirmado' }],
+      d: 'Nada se guarda sin que cada renglón tenga cantidad y artículo confirmados por una persona.',
+      b: ['Los renglones dudosos quedan marcados para revisión.', 'El cambio manual de SKU queda anotado en las observaciones.'], chips: [['Revisión humana', 'ok']] }
+  ] },
+  { id: 'opcional', name: 'Evolución opcional', steps: [
+    { t: 'Cuándo conviene agregar embeddings', nodes: ['proc', 'emb'], edges: [],
+      d: 'Hoy el agente interpreta cada renglón (tipo, medidas, acabado) y busca en el catálogo con SQL y tolerancias. Con listas claras eso alcanza.',
+      b: ['Si las listas llegan con jerga, abreviaturas o descripciones libres que no se pueden convertir en atributos, la búsqueda por atributos puede quedarse corta.', 'La decisión depende de qué tan complejos sean los documentos de cotización que reciba el vendedor.', 'Antes de construirlo se valida con listas representativas; solo se hace si mejora la precisión.'],
+      chips: [['Opcional', 'opt'], ['No incluido en la solución actual', '']] },
+    { t: 'Se generan los vectores del catálogo', nodes: ['lake', 'nb', 'emb'], edges: [{ id: 'e16', l: 'vectores' }],
+      d: 'El notebook de preparación agregaría un paso: arma un texto canónico por SKU (tipo, medidas, acabado, descripción), genera su vector con un modelo de embeddings de Foundry y lo guarda en la base de datos de la app.',
+      b: ['El Lakehouse sigue siendo la fuente de verdad; en la base de datos solo queda un índice derivado.', 'Solo se recalculan los SKU que cambian.', 'La base de datos de Fabric admite columnas vectoriales y búsqueda por similitud.'],
+      chips: [['Embeddings · Foundry', 'ia'], ['Índice derivado', 'datos'], ['Opcional', 'opt']] },
+    { t: 'Búsqueda híbrida de candidatos', nodes: ['proc', 'emb', 'lake'], edges: [{ id: 'e15', l: 'semántica' }, { id: 'e6', l: 'SQL por medidas' }],
+      d: 'El renglón interpretado también se convertiría en vector para traer los SKU más cercanos por significado. Se unen con los candidatos del SQL y el modelo elige entre todos.',
+      b: ['Las medidas siguen resolviéndose con SQL y tolerancias: los vectores distinguen mal los números.', 'La validación del SKU y la revisión humana no cambian.', 'Se puede apagar con un interruptor y volver a la búsqueda actual.'],
+      chips: [['Híbrido', 'ok'], ['Opcional', 'opt']],
+      ej: 'candidatos = SQL(tipo, medidas, acabado)\n           ∪ vectores(texto canónico del renglón)\n→ gpt-5.4-mini elige el SKU más próximo' }
+  ] }
+];
+</script>
+<script>
+/* ---------- Motor ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const html = (tag, attrs = {}, text) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STEP_MS = 6500;
+
+const state = { sc: 0, st: 0, playing: true, node: null, all: false, timer: 0, raf: 0 };
+const refs = { nodes: {}, edges: {}, lens: {} };
+
+/* Zonas y nodos */
+function buildStatic() {
+  const gz = $('zones');
+  ZONES.forEach((z) => {
+    el('rect', { class: 'zone' + (z.bar ? ' bar' : '') + (z.opt ? ' opt' : ''), x: z.x, y: z.y, width: z.w, height: z.h, rx: z.bar ? 12 : 16 }, gz);
+    if (z.label) {
+      const t = el('text', { class: 'zlabel', x: z.x + 14, y: z.y + 18 }, gz);
+      t.textContent = z.label;
+    }
+    if (z.note) {
+      z.note.forEach((line, i) => {
+        const t = el('text', { x: z.x + 14, y: z.y + (z.ny || 46) + i * 16, 'font-size': 12.5, fill: 'var(--text2)' }, gz);
+        t.textContent = line;
+      });
+    }
+    if (z.bar) {
+      const t = el('text', { x: z.x + 18, y: z.y + 31, 'font-size': 13, 'font-weight': 600, fill: 'var(--accent2)' }, gz);
+      t.textContent = z.bar;
+    }
+  });
+
+  const ge = $('edges');
+  Object.entries(EDGES).forEach(([id, e]) => {
+    const p = el('path', { class: 'edge' + (e.sec ? ' sec' : '') + (e.opt ? ' opt' : ''), d: e.d, id: 'edge-' + id, 'marker-end': 'url(#ar)' }, ge);
+    refs.edges[id] = p;
+    refs.lens[id] = p.getTotalLength();
+  });
+
+  const gn = $('nodes');
+  Object.entries(NODES).forEach(([id, n]) => {
+    const g = el('g', { class: 'node k-' + n.kind, 'data-id': id, 'data-kind': n.kind, tabindex: 0, role: 'button', 'aria-label': n.t + '. ' + n.s.join(' ') }, gn);
+    el('rect', { class: 'ring', x: n.x, y: n.y, width: n.w, height: n.h, rx: 14 }, g);
+    el('rect', { class: 'body', x: n.x, y: n.y, width: n.w, height: n.h, rx: 14 }, g);
+    el('rect', { class: 'kbar', x: n.x, y: n.y + 12, width: 5, height: n.h - 24, rx: 2.5 }, g);
+    const ico = el('g', { class: 'ico', transform: `translate(${n.x + 18} ${n.y + 14}) scale(.95)` }, g);
+    ico.innerHTML = ICONS[n.icon];
+    const title = el('text', { class: 'ntitle', x: n.x + 50, y: n.y + 30 }, g);
+    title.textContent = n.t;
+    n.s.forEach((line, i) => {
+      const t = el('text', { class: 'nsub', x: n.x + 50, y: n.y + 48 + i * 15 }, g);
+      t.textContent = line;
+    });
+    if (n.tags) {
+      let x = n.x + 16;
+      const y = n.y + n.h - 28;
+      n.tags.forEach((tag) => {
+        const w = tag.length * 6.1 + 16;
+        const tg = el('g', { class: 'tag' }, g);
+        el('rect', { x, y, width: w, height: 18, rx: 6 }, tg);
+        const tt = el('text', { x: x + 8, y: y + 12.5 }, tg);
+        tt.textContent = tag;
+        x += w + 6;
+      });
+    }
+    g.addEventListener('click', () => selectNode(id));
+    g.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectNode(id); }
+    });
+    refs.nodes[id] = g;
+  });
+}
+
+/* Etiquetas y paquetes de la conexión activa */
+function placeLabel(id, text) {
+  const path = refs.edges[id];
+  const e = EDGES[id];
+  const lp = e.lp || (() => { const q = path.getPointAtLength(refs.lens[id] / 2); return [q.x, q.y]; })();
+  const g = el('g', { class: 'elabel' }, $('labels'));
+  const rect = el('rect', { rx: 8 }, g);
+  const t = el('text', { 'text-anchor': 'middle' }, g);
+  t.textContent = text;
+  const bb = t.getBBox();
+  const w = bb.width + 14, h = 19;
+  let cx = lp[0], cy = lp[1];
+  const placed = [...document.querySelectorAll('#labels .elabel')].filter((n) => n !== g);
+  for (let k = 0; k < 4; k++) {
+    const hit = placed.some((o) => { const b = o.getBBox(); return Math.abs(b.x + b.width / 2 - cx) < (b.width + w) / 2 && Math.abs(b.y + b.height / 2 - cy) < h; });
+    if (!hit) break;
+    cy += h + 3;
+  }
+  rect.setAttribute('x', cx - w / 2); rect.setAttribute('y', cy - h / 2);
+  rect.setAttribute('width', w); rect.setAttribute('height', h);
+  t.setAttribute('x', cx); t.setAttribute('y', cy + 3.8);
+}
+
+function setEdgePackets(list) {
+  const gp = $('packets');
+  gp.textContent = '';
+  state.packets = [];
+  if (reduce) return;
+  list.forEach((e) => {
+    for (let i = 0; i < 3; i++) {
+      const c = el('circle', { class: 'pkt', r: 4.2, cx: -20, cy: -20 }, gp);
+      state.packets.push({ c, id: e.id, rev: !!e.rev, off: i / 3 });
+    }
+  });
+}
+
+function tick(now) {
+  const t = now / 2600;
+  (state.packets || []).forEach((p) => {
+    let f = (t + p.off) % 1;
+    if (p.rev) f = 1 - f;
+    const q = refs.edges[p.id].getPointAtLength(refs.lens[p.id] * f);
+    p.c.setAttribute('cx', q.x); p.c.setAttribute('cy', q.y);
+  });
+  state.raf = requestAnimationFrame(tick);
+}
+
+/* Panel */
+function chipsEl(list) {
+  const box = html('div', { class: 'chips' });
+  (list || []).forEach(([text, kind]) => box.appendChild(html('span', { class: 'chip' + (kind ? ' ' + kind : '') }, text)));
+  return box;
+}
+
+function renderDetail() {
+  const box = $('detail');
+  box.textContent = '';
+  box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+  const sc = SCENARIOS[state.sc];
+  if (state.all) {
+    box.appendChild(html('div', { class: 'eyebrow' }, 'Vista general'));
+    box.appendChild(html('h2', {}, OVERVIEW.t));
+    box.appendChild(html('p', {}, OVERVIEW.d));
+    const ul = html('ul');
+    OVERVIEW.b.forEach((x) => ul.appendChild(html('li', {}, x)));
+    box.appendChild(ul);
+    box.appendChild(chipsEl(OVERVIEW.chips));
+    return;
+  }
+  if (state.node) {
+    const n = NODES[state.node];
+    box.appendChild(html('div', { class: 'eyebrow' }, 'Pieza de la arquitectura'));
+    box.appendChild(html('h2', {}, n.t));
+    box.appendChild(html('p', {}, n.info.d));
+    const ul = html('ul');
+    n.info.b.forEach((x) => ul.appendChild(html('li', {}, x)));
+    box.appendChild(ul);
+    box.appendChild(chipsEl(n.info.chips));
+    const back = html('button', { class: 'btn back', type: 'button' }, 'Volver al paso ' + (state.st + 1));
+    back.addEventListener('click', () => { state.node = null; show(); });
+    box.appendChild(back);
+    return;
+  }
+  const s = sc.steps[state.st];
+  box.appendChild(html('div', { class: 'eyebrow' }, `Paso ${state.st + 1} de ${sc.steps.length}`));
+  box.appendChild(html('h2', {}, s.t));
+  box.appendChild(html('p', {}, s.d));
+  const ul = html('ul');
+  (s.b || []).forEach((x) => ul.appendChild(html('li', {}, x)));
+  box.appendChild(ul);
+  box.appendChild(chipsEl(s.chips));
+  if (s.ej) box.appendChild(html('pre', { class: 'ej' }, s.ej));
+}
+
+function renderSteps() {
+  const sc = SCENARIOS[state.sc];
+  const ol = $('steps');
+  ol.textContent = '';
+  sc.steps.forEach((s, i) => {
+    const li = html('li');
+    li.dataset.done = i < state.st ? '1' : '0';
+    if (i === state.st) li.setAttribute('aria-current', 'step');
+    const b = html('button', { type: 'button' });
+    b.appendChild(html('span', { class: 'n' }, i < state.st ? '✓' : String(i + 1)));
+    b.appendChild(html('span', {}, s.t));
+    b.addEventListener('click', () => go(i, true));
+    li.appendChild(b);
+    ol.appendChild(li);
+  });
+  const cur = ol.querySelector('[aria-current]');
+  if (cur) cur.scrollIntoView({ block: 'nearest' });
+}
+
+function renderTabs() {
+  const tabs = $('tabs');
+  tabs.textContent = '';
+  SCENARIOS.forEach((s, i) => {
+    const b = html('button', { class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(i === state.sc) }, s.name);
+    b.appendChild(html('small', {}, s.steps.length + ' pasos'));
+    b.addEventListener('click', () => { state.sc = i; state.st = 0; state.node = null; state.all = false; show(); });
+    tabs.appendChild(b);
+  });
+}
+
+/* Estado visual */
+function show() {
+  clearTimeout(state.timer);
+  const sc = SCENARIOS[state.sc];
+  const s = sc.steps[state.st];
+  const nodes = new Set(state.all ? [] : state.node ? [state.node] : s.nodes);
+  const edges = state.all || state.node ? [] : s.edges;
+  const eset = new Map(edges.map((e) => [e.id, e]));
+
+  $('svg').classList.toggle('dim', !state.all);
+  Object.entries(refs.nodes).forEach(([id, g]) => { g.classList.toggle('on', nodes.has(id)); g.classList.toggle('dim', !state.all && !nodes.has(id)); });
+  Object.entries(refs.edges).forEach(([id, p]) => {
+    const e = eset.get(id);
+    p.classList.toggle('on', !!e);
+    p.classList.toggle('rev', !!(e && e.rev));
+    p.setAttribute('marker-end', e && !e.rev ? 'url(#aron)' : e ? 'none' : 'url(#ar)');
+    if (e && e.rev) p.setAttribute('marker-start', 'url(#aron)'); else p.removeAttribute('marker-start');
+  });
+  $('labels').textContent = '';
+  edges.forEach((e) => e.l && placeLabel(e.id, e.l));
+  setEdgePackets(edges);
+
+  renderTabs(); renderSteps(); renderDetail();
+  $('counter').textContent = `${state.st + 1} / ${sc.steps.length}`;
+  $('prev').disabled = state.st === 0;
+  $('next').disabled = state.st === sc.steps.length - 1;
+  $('play').textContent = state.playing ? 'Pausar' : 'Reproducir';
+  $('all').setAttribute('aria-pressed', String(state.all));
+  $('all').textContent = state.all ? 'Volver al paso' : 'Vista general';
+  const pg = $('progress');
+  pg.classList.remove('run'); void pg.offsetWidth;
+  if (state.playing && !state.node && !state.all) {
+    pg.style.setProperty('--dur', STEP_MS + 'ms');
+    pg.classList.add('run');
+    state.timer = setTimeout(() => go((state.st + 1) % sc.steps.length, false), STEP_MS);
+  }
+  try { history.replaceState(null, '', '#' + sc.id + '-' + (state.st + 1)); } catch (e) { /* vista previa restringida */ }
+}
+
+function go(i, manual) {
+  const n = SCENARIOS[state.sc].steps.length;
+  state.st = Math.max(0, Math.min(n - 1, i));
+  state.node = null;
+  state.all = false;
+  if (manual) state.playing = false;
+  show();
+}
+
+function selectNode(id) {
+  state.node = id;
+  state.all = false;
+  state.playing = false;
+  show();
+}
+
+/* Arranque */
+function init() {
+  buildStatic();
+  const m = /^#(\w+)-(\d+)$/.exec(location.hash);
+  if (m) {
+    const si = SCENARIOS.findIndex((s) => s.id === m[1]);
+    if (si >= 0) { state.sc = si; state.st = Math.min(Number(m[2]) - 1, SCENARIOS[si].steps.length - 1); state.playing = false; }
+  }
+  $('play').addEventListener('click', () => { state.playing = !state.playing; state.node = null; state.all = false; show(); });
+  $('all').addEventListener('click', () => { state.all = !state.all; state.node = null; if (state.all) state.playing = false; show(); });
+  $('prev').addEventListener('click', () => go(state.st - 1, true));
+  $('next').addEventListener('click', () => go(state.st + 1, true));
+  $('tema').addEventListener('click', () => {
+    const r = document.documentElement;
+    r.setAttribute('data-theme', r.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    syncTheme();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowRight') { go(state.st + 1, true); }
+    else if (ev.key === 'ArrowLeft') { go(state.st - 1, true); }
+    else if (ev.key === 'Escape' && state.node) { state.node = null; show(); }
+    else if (ev.key === ' ' && !/BUTTON|A|INPUT/.test(document.activeElement.tagName) && !document.activeElement.getAttribute('role')) { ev.preventDefault(); state.playing = !state.playing; show(); }
+  });
+  syncTheme();
+  show();
+  if (!reduce) state.raf = requestAnimationFrame(tick);
+  if (document.documentElement.hasAttribute('data-embed')) conectarConLaApp();
+}
+/* Incrustado: la app nos indica el tema y nosotros le avisamos el alto para que no haya barra de desplazamiento interna. */
+function conectarConLaApp() {
+  const avisar = () => parent.postMessage({ tipo: 'arquitectura:alto', alto: Math.ceil(document.documentElement.getBoundingClientRect().height) }, location.origin);
+  new ResizeObserver(avisar).observe(document.documentElement);
+  avisar();
+  addEventListener('message', (ev) => {
+    if (ev.source !== parent || ev.origin !== location.origin || !ev.data || ev.data.tipo !== 'arquitectura:tema') return;
+    document.documentElement.setAttribute('data-theme', ev.data.oscuro ? 'dark' : 'light');
+    syncTheme();
+  });
+}
+function syncTheme() {
+  $('tema').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Tema claro' : 'Tema oscuro';
+}
+init();
+</script>
+</body>
+</html>

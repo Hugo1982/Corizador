@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, FileClock, Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { mensajeDeError } from '@/lib/cotizador';
@@ -84,14 +84,14 @@ export function Historial({ version }: { version: number }) {
   );
 
   return (
-    <section aria-labelledby="titulo-historial" className="rounded-lg border border-border bg-card p-5">
-      <h2 id="titulo-historial" className="text-base font-semibold">
+    <section aria-labelledby="titulo-historial" className="card animate-fade-up p-6">
+      <h2 id="titulo-historial" className="text-[17px] font-semibold tracking-tight">
         Mis cotizaciones
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">Solo ves las que guardaste tú. La seguridad por usuario la hace cumplir el servidor.</p>
 
       {error && (
-        <p role="alert" className="mt-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {error}
         </p>
       )}
@@ -100,29 +100,34 @@ export function Historial({ version }: { version: number }) {
           <Loader2 className="size-4 animate-spin" aria-hidden /> Cargando…
         </p>
       )}
-      {cotizaciones?.length === 0 && <p className="mt-4 text-sm text-muted-foreground">Todavía no has guardado cotizaciones.</p>}
+      {cotizaciones?.length === 0 && (
+        <div className="mt-5 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border-strong bg-secondary/60 px-4 py-10 text-center">
+          <FileClock className="size-8 text-faint" aria-hidden />
+          <p className="text-sm text-muted-foreground">Todavía no has guardado cotizaciones.</p>
+        </div>
+      )}
 
       <ul className="mt-4 space-y-2">
         {cotizaciones?.map((c) => (
-          <li key={c.id} className="rounded-md border border-border">
+          <li key={c.id} className="overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-elev">
             <button
               type="button"
               onClick={() => alternar(c.id)}
               aria-expanded={abierta === c.id}
-              className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-accent"
+              className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 bg-secondary px-4 py-2.5 text-left transition-colors hover:bg-accent"
             >
               {abierta === c.id ? <ChevronDown className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}
-              <span className="text-sm font-medium">{formatoFecha(c.creada)}</span>
+              <span className="text-sm font-semibold">{formatoFecha(c.creada)}</span>
               <span className="text-sm text-muted-foreground">
                 {c.total_lineas} renglones · {c.lineas_por_revisar} revisados · {c.origen ?? 'sin origen'} · {c.vendedor_alias}
               </span>
             </button>
             {abierta === c.id && (
-              <div className="border-t border-border px-3 py-2">
+              <div className="border-t border-border px-4 py-3">
                 {cargandoDetalle === c.id && <Loader2 className="size-4 animate-spin" aria-label="Cargando renglones" />}
                 {renglones[c.id] && (
                   <table className="w-full text-xs">
-                    <thead className="text-left text-muted-foreground">
+                    <thead className="text-left text-[11px] uppercase tracking-[0.03em] text-muted-foreground">
                       <tr>
                         <th className="py-1 pr-3">SKU</th>
                         <th className="py-1 pr-3">Cantidad</th>
@@ -133,8 +138,8 @@ export function Historial({ version }: { version: number }) {
                     </thead>
                     <tbody>
                       {renglones[c.id]!.map((r) => (
-                        <tr key={r.id} className="border-t border-border align-top">
-                          <td className="py-1 pr-3 font-mono">{r.sku ?? '—'}</td>
+                        <tr key={r.id} className="border-t border-border align-top hover:bg-accent/60">
+                          <td className="py-1.5 pr-3 font-mono text-link">{r.sku ?? '—'}</td>
                           <td className="py-1 pr-3">{r.cantidad}</td>
                           <td className="py-1 pr-3">{r.vendedor_alias}</td>
                           <td className="py-1 pr-3">{r.observaciones ?? ''}</td>

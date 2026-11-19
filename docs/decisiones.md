@@ -91,3 +91,27 @@ La transcripción de referencia se hizo a mano; los modelos se llamaron con Micr
 - **Regresión con la nota manuscrita real:** 19 SKUs propuestos, 4 Alta, 12 Media y 3 Baja.
 - **Límite:** los modelos no son deterministas; una nueva corrida puede variar unos puntos. El evaluador sirve para detectar regresiones, no para garantizar un porcentaje fijo.
 - **Host local de Functions:** `npm run dev` puede tardar unos 2.5 minutos en abrir el puerto 7071 la primera vez; no está colgado.
+
+
+## 006. Interfaz, arquitectura interactiva y guion de demo
+
+**Decisión:** la interfaz adopta un tema propio, claro por defecto con variante oscura, y la arquitectura se documenta con un diagrama animado de un solo archivo que se descarga del repositorio.
+
+- **Tema.** Paleta azul con tokens de color en `global.css` (fondo, tarjetas, bordes, estados Alta, Media y Baja, degradado del encabezado). Todo el color sale de esos tokens; los componentes no llevan colores fijos. El tema oscuro cambia solo los valores de los tokens.
+- **Estructura visual.** Encabezado con degradado y pestañas subrayadas, pasos del flujo (subir, revisar, guardar), tarjetas de indicadores, barra de distribución de certeza, tabla con encabezado fijo y filas por revisar resaltadas.
+- **Movimiento.** Entradas suaves, panel de etapas del agente mientras se espera y confirmación animada al guardar. Se desactiva con `prefers-reduced-motion`.
+- **Tailwind y el tema base.** El tema base redefine las escalas de tamaño, de espaciado y de interlineado. Por eso `leading-none`, `leading-tight` y similares no producen interlineado; se usan valores explícitos (`leading-[1.1]`).
+- **Modal sobre contenedores animados.** Una animación que termina con `transform` convierte al contenedor en bloque de contención de los elementos `fixed`, y el modal no cubre la pantalla. La animación de entrada usa `backwards` para que el `transform` no persista.
+- **Arquitectura interactiva** (`docs/arquitectura.html`): HTML, CSS y JavaScript en un solo archivo, sin recursos externos ni llamadas de red, con el mismo lenguaje visual. Cuatro recorridos (cotizar, preparar el catálogo, identidad y seguridad, y la evolución opcional de embeddings), vista general, tema claro y oscuro, selección de piezas y atajos de teclado. No contiene datos de clientes ni identificadores de ambiente.
+- **Página de inicio de la app.** La pestaña **Arquitectura** abre por defecto y muestra ese archivo en un `iframe` del mismo origen (`/arquitectura.html?embed=1`). Un plugin de Vite lo sirve en desarrollo y lo copia al build, así `docs/arquitectura.html` sigue siendo la única fuente. En modo incrustado se oculta su encabezado, el fondo es transparente (con `color-scheme: normal` para que el `iframe` no pinte un lienzo opaco en tema oscuro), y la app le envía el tema y recibe el alto por `postMessage` validando origen y ventana.
+- **Capturas.** Se generan con la lista y el catálogo sintéticos y se guardan en `docs/img/`.
+
+## 007. Embeddings del catálogo: evolución opcional, no incluida
+
+**Decisión:** la solución actual busca candidatos solo con SQL (atributos y tolerancias). Los embeddings del catálogo quedan documentados como evolución opcional en el recorrido "Evolución opcional" de `docs/arquitectura.html`; no se implementan.
+
+- **Cuándo conviene.** Si las listas de cotización reales llegan con jerga, abreviaturas o descripciones libres que no se pueden convertir en atributos. Con listas claras, la búsqueda actual alcanza. La decisión depende de la complejidad de los documentos que reciba el vendedor.
+- **Cómo sería.** El Lakehouse sigue siendo la fuente de verdad. El notebook de preparación agregaría un paso que genera un texto canónico por SKU, su vector con un modelo de embeddings de Foundry (otro despliegue, sin llaves) y lo guarda en una tabla derivada de la base de datos de la app, que admite `VECTOR` y `VECTOR_SEARCH`. Con unos 18 mil SKU basta la búsqueda exacta; el índice DiskANN se pospone.
+- **Búsqueda híbrida.** Los candidatos del SQL se unen con los más cercanos por vector y el modelo elige entre todos. Las medidas siguen resolviéndose con SQL y tolerancias porque los vectores distinguen mal los números. La validación del SKU y la revisión humana no cambian, y un interruptor permite volver a la búsqueda actual.
+- **Antes de construirlo.** Evaluar con listas representativas (el conjunto sintético ya pasa 44/44 y no mostraría mejora). Solo se implementa si mejora la precisión.
+- **A validar.** Que el esquema de Rayfin admita una columna vectorial (si no, se crea por script), que `ctx.sql` solo corre en la Function desplegada, el límite de dimensiones del tipo `VECTOR` y la doble consulta (base de datos y Lakehouse) para traer los atributos.

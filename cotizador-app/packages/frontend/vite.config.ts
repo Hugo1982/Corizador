@@ -12,8 +12,26 @@ import { defineConfig, type PluginOption } from 'vite';
 import license from 'rollup-plugin-license';
 
 import { resolve } from 'path';
+import { readFileSync } from 'node:fs';
 
 const projectRoot = process.env.PROJECT_ROOT || import.meta.dirname;
+
+// docs/arquitectura.html es la única fuente del diagrama de arquitectura (también se
+// descarga desde el repositorio). Se sirve en /arquitectura.html: en desarrollo con un
+// middleware y en el build como activo, para incrustarlo en la pestaña de inicio.
+const arquitecturaHtml = resolve(import.meta.dirname, '../../../docs/arquitectura.html');
+const arquitecturaPlugin: PluginOption = {
+  name: 'arquitectura-html',
+  configureServer(server) {
+    server.middlewares.use('/arquitectura.html', (_req, res) => {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(readFileSync(arquitecturaHtml));
+    });
+  },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'arquitectura.html', source: readFileSync(arquitecturaHtml) });
+  },
+};
 
 // Dev-only middleware: makes the local Vite server compatible with browsers that
 // enforce Local Network Access (LNA) checks when a public origin (the Fabric portal)
@@ -65,6 +83,7 @@ export default defineConfig({
     tailwindcss(),
     rayfinLocalDev({ autoLogin: true }),
     localNetworkAccessPlugin,
+    arquitecturaPlugin,
   ],
   resolve: {
     alias: {

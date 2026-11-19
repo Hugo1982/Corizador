@@ -1,8 +1,10 @@
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { Arquitectura } from '@/components/Arquitectura';
 import { Encabezado, type Vista } from '@/components/Encabezado';
 import { Historial } from '@/components/Historial';
+import { Pasos } from '@/components/Pasos';
 import { TablaPropuesta } from '@/components/TablaPropuesta';
 import { ZonaCarga } from '@/components/ZonaCarga';
 import {
@@ -19,7 +21,7 @@ type Fase = 'inicio' | 'procesando' | 'revision' | 'guardando' | 'guardada';
 const TIEMPO_MAXIMO_MS = 240_000;
 
 function App() {
-  const [vista, setVista] = useState<Vista>('nueva');
+  const [vista, setVista] = useState<Vista>('arquitectura');
   const [fase, setFase] = useState<Fase>('inicio');
   const [filas, setFilas] = useState<FilaRevision[]>([]);
   const [origen, setOrigen] = useState('');
@@ -88,15 +90,18 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Encabezado vista={vista} onVista={setVista} />
-      <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
+      <main className="mx-auto w-full max-w-[1240px] flex-1 space-y-5 px-5 py-6">
+        {vista === 'arquitectura' && <Arquitectura onEmpezar={() => setVista('nueva')} />}
+
         {vista === 'historial' && <Historial version={versionHistorial} />}
 
         {vista === 'nueva' && (
           <>
+            <Pasos actual={fase === 'guardada' ? 3 : fase === 'revision' || fase === 'guardando' ? 2 : 1} />
             {error && fase !== 'inicio' && (
-              <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 {error}
               </p>
             )}
@@ -104,7 +109,7 @@ function App() {
             {(fase === 'inicio' || fase === 'procesando') && (
               <>
                 {error && fase === 'inicio' && (
-                  <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                  <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     {error}
                   </p>
                 )}
@@ -124,17 +129,19 @@ function App() {
             )}
 
             {fase === 'guardada' && guardada && (
-              <section className="rounded-lg border border-border bg-card p-6 text-center" aria-live="polite">
-                <CheckCircle2 className="mx-auto size-8 text-green-600" aria-hidden />
-                <h2 className="mt-2 text-base font-semibold">Cotización guardada</h2>
+              <section className="card animate-fade-up p-8 text-center" aria-live="polite">
+                <span className="mx-auto grid size-14 animate-pop place-items-center rounded-full bg-ok/15">
+                  <CheckCircle2 className="size-8 text-ok" aria-hidden />
+                </span>
+                <h2 className="mt-3 text-[17px] font-semibold tracking-tight">Cotización guardada</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {guardada.lineas} renglones guardados a nombre de <strong>{guardada.alias}</strong>.
                 </p>
                 <div className="mt-4 flex justify-center gap-3">
-                  <button type="button" onClick={reiniciar} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                  <button type="button" onClick={reiniciar} className="btn-primary">
                     Nueva cotización
                   </button>
-                  <button type="button" onClick={() => setVista('historial')} className="rounded-md border border-border px-4 py-2 text-sm hover:bg-accent">
+                  <button type="button" onClick={() => setVista('historial')} className="btn-ghost">
                     Ver mis cotizaciones
                   </button>
                 </div>
@@ -143,6 +150,9 @@ function App() {
           </>
         )}
       </main>
+      <footer className="py-4 text-center text-[11px] text-faint">
+        Demostración con datos sintéticos · Fabric App, Foundry y Lakehouse
+      </footer>
     </div>
   );
 }
