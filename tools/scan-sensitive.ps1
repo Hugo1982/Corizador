@@ -54,6 +54,12 @@ $BlockedPaths = @(
   '\.(pem|pfx|p12|key)$', 'ProductosCC', '(^|/)Skill\.txt$', '(^|/)\.local/', '(^|/)private/', '\.local$'
 )
 
+# Las reglas se precompilan: con más de 15 patrones la caché estática de .NET los recompilaría en cada línea.
+foreach ($r in $Rules) {
+  $r.Rx = [regex]::new($r.Rx)
+  if ($r.Ignore) { $r.Ignore = [regex]::new($r.Ignore) }
+}
+
 function Get-RepoRoot { (git rev-parse --show-toplevel 2>$null).Trim() }
 
 function Read-Denylist {
@@ -107,8 +113,8 @@ function Find-InLine {
   if ($Line -match 'guard:allow') { return @() }
   $hits = @()
   foreach ($rule in $Rules) {
-    foreach ($m in [regex]::Matches($Line, $rule.Rx)) {
-      if ($rule.Ignore -and $m.Value -match $rule.Ignore) { continue }
+    foreach ($m in $rule.Rx.Matches($Line)) {
+      if ($rule.Ignore -and $rule.Ignore.IsMatch($m.Value)) { continue }
       $hits += $rule.Name
       break
     }
@@ -119,6 +125,8 @@ function Find-InLine {
 
 function Test-TextBlob {
   param([string]$Text, [string]$Path, $Deny, $Allow, [string]$Where = '')
+  # Prefiltro: una sola pasada compilada sobre todo el texto; solo se analiza línea por línea si hay una coincidencia posible.
+  if ($script:QuickRx -and -not $script:QuickRx.IsMatch($Text)) { return @() }
   $findings = @()
   $i = 0
   foreach ($line in ($Text -split "`r?`n")) {
@@ -148,6 +156,8 @@ function Invoke-Scan {
   try {
     $deny = Read-Denylist -Dir $DenylistDir
     $allow = Read-Allowlist -Root $Root
+    $partes = @($Rules | ForEach-Object { "(?:$($_.Rx.ToString()))" }) + @($deny | ForEach-Object { "(?:$($_.Rx.ToString()))" })
+    $script:QuickRx = [regex]::new('(?:' + ($partes -join '|') + ')', [System.Text.RegularExpressions.RegexOptions]::Compiled -bor [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
     $require = (git config --local --get repo-guard.requireDenylist 2>$null)
     if ($deny.Count -eq 0) {
       if ($require -eq 'true') { Write-Error "Lista local de bloqueo no encontrada en '$DenylistDir' y repo-guard.requireDenylist=true."; exit 2 }
@@ -206,6 +216,7 @@ function Invoke-Scan {
           if ($line.StartsWith('+')) {
             $ln++
             if ($path -eq $selfPath -or $path -eq '.guard-allowlist') { continue }
+            if ($script:QuickRx -and -not $script:QuickRx.IsMatch($line)) { continue }
             foreach ($h in (Find-InLine -Line $line.Substring(1) -Deny $deny)) {
               $ruleKey = ($h -split ':')[0]
               if (Test-Allowed -Allow $allow -Rule $ruleKey -Path $path) { continue }
