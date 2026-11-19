@@ -1,5 +1,5 @@
 import {
-  asumirAcabado, buscarCandidatos, calcularObjetivo, cargarContexto, completarAmbiguedad, expandirSinonimos, normalizarTexto,
+  asumirAcabado, buscarCandidatos, calcularObjetivo, calibreAMm, cargarContexto, completarAmbiguedad, expandirSinonimos, inferirTipo, normalizarTexto,
   parseMedida, skusExistentes, unidadEspesor,
 } from './catalogo.js';
 import { ErrorServicio, type LlmFn, type SqlCliente } from './clientes.js';
@@ -266,6 +266,11 @@ export async function interpretarLineas(lineas: LineaExtraida[], ctx: ContextoCa
   return porLote.flat();
 }
 
+function difCalibre(c: Candidato, espesorObjetivo: number | null, ctx: ContextoCatalogo): number | null {
+  const mm = calibreAMm(c.calibre, ctx.calibres);
+  return mm === null || espesorObjetivo === null ? null : Math.round(Math.abs(mm - espesorObjetivo) * 1000) / 1000;
+}
+
 export async function seleccionarSku(
   lineas: LineaExtraida[],
   intenciones: Intencion[],
@@ -275,6 +280,7 @@ export async function seleccionarSku(
 ): Promise<Map<number, Seleccion>> {
   const items = lineas.map((l, idx) => {
     const intencion = intenciones[idx] as Intencion;
+    const objetivo = calcularObjetivo(intencion, ctx.calibres);
     return {
       n: l.n,
       cantidad: l.cantidad,
@@ -284,11 +290,11 @@ export async function seleccionarSku(
         tipo: intencion.tipo, acabado: intencion.acabado, acabado_asumido: intencion.acabado_asumido, calibre: intencion.calibre,
         grano: intencion.grano, terminos: intencion.terminos, falta_dato: intencion.ambiguo,
       },
-      objetivo_mm: calcularObjetivo(intencion, ctx.calibres),
+      objetivo_mm: objetivo,
       candidatos: (candidatos[idx] ?? []).map((c) => ({
         sku: c.sku, descripcion: c.descripcion, presentacion: c.presentacion, presentaciones: c.presentaciones,
         marca: c.marca, linea: c.linea, acabado: c.acabado, a_mm: c.a_mm, b_mm: c.b_mm, c_mm: c.c_mm,
-        calibre: c.calibre, grano: c.grano,
+        calibre: c.calibre, calibre_mm: calibreAMm(c.calibre, ctx.calibres), dif_calibre_mm: difCalibre(c, objetivo.espesor, ctx), grano: c.grano,
       })),
     };
   });
@@ -414,7 +420,7 @@ export async function procesarLista(entrada: EntradaProcesar, deps: Deps): Promi
     if (extraidas.length > LIMITES.lineas) return fallo('DEMASIADAS_LINEAS', `La lista tiene más de ${LIMITES.lineas} renglones; divídela en partes.`);
 
     const interpretadas = await interpretarLineas(extraidas, ctx, deps);
-    const intenciones = asumirAcabado(interpretadas).map(completarAmbiguedad);
+    const intenciones = asumirAcabado(interpretadas.map(inferirTipo)).map(completarAmbiguedad);
     deps.depurar?.('extraidas', extraidas);
     deps.depurar?.('intenciones', intenciones);
     const candidatos = await mapConLimite(intenciones, LIMITES.concurrencia, async (i) => {
@@ -438,3 +444,4 @@ export async function procesarLista(entrada: EntradaProcesar, deps: Deps): Promi
     return fallo('ERROR_INTERNO', 'Ocurrió un error inesperado al procesar la lista.');
   }
 }
+

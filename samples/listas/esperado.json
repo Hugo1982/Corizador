@@ -1,0 +1,515 @@
+{
+  "lista_01_texto.txt": [
+    {
+      "cantidad": 10,
+      "texto": "tubos de 2 x 2 x 1.8 galv.",
+      "skus": [
+        "DEMO-000003",
+        "DEMO-000051"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 6,
+      "texto": "tubos de 3 x 3 x 1.5 galvanizado",
+      "skus": [
+        "DEMO-000005"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 12,
+      "texto": "tubos de 1 x 2 x 1.5 galu.",
+      "skus": [
+        "DEMO-000041"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 8,
+      "texto": "tubo 3/4 x 3/4 x 1.5 galv",
+      "skus": [
+        "DEMO-000029"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 4,
+      "texto": "tubos 1x3x1.5 galv.",
+      "skus": [
+        "DEMO-000047"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 5,
+      "texto": "tubos de 2 x 2 x 2 galv.",
+      "skus": [
+        "DEMO-000003",
+        "DEMO-000051"
+      ],
+      "aproximada": true
+    },
+    {
+      "cantidad": 20,
+      "texto": "platinas de 1 x 1/4 x 6 m",
+      "skus": [
+        "DEMO-000111"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 5,
+      "texto": "angulares de 2 x 3/16 hierro negro",
+      "skus": [
+        "DEMO-000132"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 8,
+      "texto": "track de 4 pulgadas calibre 25",
+      "skus": [
+        "DEMO-000184"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 20,
+      "texto": "stud de 4\" cal 20",
+      "skus": [
+        "DEMO-000183"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 8,
+      "texto": "track de 4\" calibre 22",
+      "skus": [
+        "DEMO-000182"
+      ],
+      "aproximada": true
+    },
+    {
+      "cantidad": 10,
+      "texto": "discos mil hojas grano 80 de 4 1/2",
+      "skus": [
+        "DEMO-000201"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 36,
+      "texto": "pernos de 1/2 x 3\" galvanizados con tuerca",
+      "skus": [
+        "DEMO-000215"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 2,
+      "texto": "rollos de soldadura mig 0.9 de 5 kilos",
+      "skus": [
+        "DEMO-000232"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 11,
+      "texto": "mallas galvapanel 2.50 x 2.03",
+      "skus": [
+        "DEMO-000153"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 6,
+      "texto": "laminas durock de 12 mm",
+      "skus": [
+        "DEMO-000193",
+        "DEMO-000194"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 3,
+      "texto": "arena para gatos de 10 kg",
+      "skus": [
+        "DEMO-000240"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 2,
+      "texto": "metros cubicos de arena lavada",
+      "skus": [
+        "DEMO-000236"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 4,
+      "texto": "bisagras de 3 pulgadas doradas",
+      "skus": [
+        "DEMO-000227"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 30,
+      "texto": "cemento gris fuerte de 50 kg",
+      "skus": [
+        "DEMO-000239"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 3,
+      "texto": "rollos de cable thhn #12 negro",
+      "skus": [
+        "DEMO-000243"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 2,
+      "texto": "galones de pintura latex blanco",
+      "skus": [
+        "DEMO-000250"
+      ],
+      "aproximada": false
+    }
+  ],
+  "lista_02_manuscrita.png": [
+    {
+      "cantidad": 8,
+      "texto": "track de 4\" calibre 29",
+      "skus": [
+        "DEMO-000186"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 20,
+      "texto": "estuck de 4\" calibre 25",
+      "skus": [
+        "DEMO-000185"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 22,
+      "texto": "tubos de 3/4 x 3/4 x 1.5 galv.",
+      "skus": [
+        "DEMO-000029"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 4,
+      "texto": "tubos de 3 x 3 x 1.8 galv.",
+      "skus": [
+        "DEMO-000004"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 7,
+      "texto": "tubos de 1 x 2 x 1.5 galv.",
+      "skus": [
+        "DEMO-000041"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 12,
+      "texto": "tubos de 1 x 1 x 1.5 galv.",
+      "skus": [
+        "DEMO-000032"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 4,
+      "texto": "discos mil hojas grano 120 de 7\"",
+      "skus": [
+        "DEMO-000206"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 11,
+      "texto": "mallas galvapanel",
+      "skus": [
+        "DEMO-000153",
+        "DEMO-000154"
+      ],
+      "aproximada": true
+    },
+    {
+      "cantidad": 30,
+      "texto": "cemento gris 50 kg",
+      "skus": [
+        "DEMO-000239"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 15,
+      "texto": "platinas 1 x 3/8",
+      "skus": [
+        "DEMO-000112"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 2,
+      "texto": "rollo de soldadura mig 0.8 sin gas",
+      "skus": [
+        "DEMO-000231"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 6,
+      "texto": "bisagras de 4\" galv pin 3/8",
+      "skus": [
+        "DEMO-000229"
+      ],
+      "aproximada": false
+    }
+  ],
+  "lista_03_impresa.png": [
+    {
+      "cantidad": 24,
+      "texto": "TUBO CUADRADO GALVANIZADO 1\" X 1\" CAL 1.5MM",
+      "skus": [
+        "DEMO-000032"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 10,
+      "texto": "TUBO RECTANGULAR GALV. 2\" X 1\" 1.5MM",
+      "skus": [
+        "DEMO-000041"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 6,
+      "texto": "TUBO ESTRUCTURAL GALV 4\" X 4\" 1.5 MM",
+      "skus": [
+        "DEMO-000007"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 12,
+      "texto": "ANGULAR HIERRO NEGRO 1 1/2\" X 1/4\"",
+      "skus": [
+        "DEMO-000130"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 18,
+      "texto": "PLATINA LISA 1\" X 1/8\" X 6 M",
+      "skus": [
+        "DEMO-000109"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 9,
+      "texto": "DISCO FLAP 4 1/2\" GRANO 60",
+      "skus": [
+        "DEMO-000200"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 50,
+      "texto": "PERNO HEXAGONAL GALV. 1/2\" X 2\" C/TUERCA",
+      "skus": [
+        "DEMO-000214"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 5,
+      "texto": "SOLDADURA MIG 0.9 MM ROLLO 5 KG",
+      "skus": [
+        "DEMO-000232"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 3,
+      "texto": "TUBO EMT 3/4\" 3.05 M",
+      "skus": [
+        "DEMO-000248"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 4,
+      "texto": "ANTICORROSIVO GRIS GALON",
+      "skus": [
+        "DEMO-000252"
+      ],
+      "aproximada": false
+    }
+  ],
+  "lista_04_texto.pdf": [
+    {
+      "cantidad": 10,
+      "texto": "tubos de 2 x 2 x 1.8 galv.",
+      "skus": [
+        "DEMO-000003",
+        "DEMO-000051"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 6,
+      "texto": "tubos de 3 x 3 x 1.5 galvanizado",
+      "skus": [
+        "DEMO-000005"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 12,
+      "texto": "tubos de 1 x 2 x 1.5 galu.",
+      "skus": [
+        "DEMO-000041"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 8,
+      "texto": "tubo 3/4 x 3/4 x 1.5 galv",
+      "skus": [
+        "DEMO-000029"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 4,
+      "texto": "tubos 1x3x1.5 galv.",
+      "skus": [
+        "DEMO-000047"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 5,
+      "texto": "tubos de 2 x 2 x 2 galv.",
+      "skus": [
+        "DEMO-000003",
+        "DEMO-000051"
+      ],
+      "aproximada": true
+    },
+    {
+      "cantidad": 20,
+      "texto": "platinas de 1 x 1/4 x 6 m",
+      "skus": [
+        "DEMO-000111"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 5,
+      "texto": "angulares de 2 x 3/16 hierro negro",
+      "skus": [
+        "DEMO-000132"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 8,
+      "texto": "track de 4 pulgadas calibre 25",
+      "skus": [
+        "DEMO-000184"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 20,
+      "texto": "stud de 4\" cal 20",
+      "skus": [
+        "DEMO-000183"
+      ],
+      "aproximada": false
+    }
+  ],
+  "lista_05_escaneada.pdf": [
+    {
+      "cantidad": 14,
+      "texto": "tubos de 1 x 1 x 1.5 galv.",
+      "skus": [
+        "DEMO-000032"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 6,
+      "texto": "tubos de 2 x 2 x 1.8 galv.",
+      "skus": [
+        "DEMO-000003",
+        "DEMO-000051"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 9,
+      "texto": "canal de 4\" calibre 25",
+      "skus": [
+        "DEMO-000184"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 9,
+      "texto": "poste de 4\" calibre 25",
+      "skus": [
+        "DEMO-000185"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 3,
+      "texto": "mallas galvapanel 2.90 x 2.10 seguridad",
+      "skus": [
+        "DEMO-000154"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 8,
+      "texto": "cemento gris 50 kg",
+      "skus": [
+        "DEMO-000239"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 2,
+      "texto": "martillo de una 16 oz",
+      "skus": [
+        "DEMO-000255"
+      ],
+      "aproximada": false
+    },
+    {
+      "cantidad": 3,
+      "texto": "cable thhn #14 rojo",
+      "skus": [
+        "DEMO-000244"
+      ],
+      "aproximada": false
+    }
+  ]
+}

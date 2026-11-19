@@ -5,12 +5,13 @@
 #>
 param(
   [Parameter(Mandatory)][string]$LocalPath,
-  [Parameter(Mandatory)][string]$RemotePath
+  [Parameter(Mandatory)][string]$RemotePath,
+  [string]$StateKey
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/lib.ps1"
 [void](Assert-AzureCli)
-$s = Get-DemoState
+$s = Get-DemoState -Key $StateKey
 if (-not (Test-Path $LocalPath)) { throw "No existe $LocalPath" }
 
 $remote = $RemotePath.Replace('\', '/').TrimStart('/')

@@ -19,18 +19,28 @@ function Assert-AzureCli {
 # Estado del ambiente generado por los scripts (IDs). Vive en .local/, ignorado por git.
 $script:StatePath = Join-Path $PSScriptRoot '..' '.local' 'state.json'
 
-function Get-DemoState {
+function Get-DemoState([string]$Key) {
   if (-not (Test-Path $script:StatePath)) { throw "Falta $($script:StatePath). Ejecuta infra/workspace.ps1." }
-  Get-Content $script:StatePath -Raw | ConvertFrom-Json
+  $s = Get-Content $script:StatePath -Raw | ConvertFrom-Json
+  if (-not $Key) { return $s }
+  $n = $s.$Key
+  if (-not $n) { throw "No hay estado '$Key' en .local/state.json. Ejecuta infra/workspace.ps1 -StateKey $Key -LakehouseName <nombre>." }
+  # Los Lakehouses adicionales comparten el workspace del estado principal
+  [pscustomobject]@{ workspaceId = $s.workspaceId; lakehouseId = $n.lakehouseId; lakehouseName = $n.lakehouseName; sqlServer = $n.sqlServer; sqlEndpointId = $n.sqlEndpointId }
 }
 
-function Save-DemoState([hashtable]$Values) {
+function Save-DemoState([hashtable]$Values, [string]$Key) {
   New-Item -ItemType Directory -Force (Split-Path $script:StatePath) | Out-Null
   $cur = if (Test-Path $script:StatePath) { Get-Content $script:StatePath -Raw | ConvertFrom-Json -AsHashtable } else { @{} }
-  foreach ($k in $Values.Keys) { $cur[$k] = $Values[$k] }
+  if ($Key) {
+    $sub = if ($cur[$Key]) { $cur[$Key] } else { @{} }
+    foreach ($k in $Values.Keys) { $sub[$k] = $Values[$k] }
+    $cur[$Key] = $sub
+  } else {
+    foreach ($k in $Values.Keys) { $cur[$k] = $Values[$k] }
+  }
   $cur | ConvertTo-Json -Depth 6 | Set-Content $script:StatePath -Encoding utf8
 }
-
 $script:TokenCache = @{}
 function Get-AzToken([string]$Resource) {
   $hit = $script:TokenCache[$Resource]
@@ -63,3 +73,4 @@ function Invoke-Fabric {
   }
   throw "Tiempo agotado esperando $Path."
 }
+

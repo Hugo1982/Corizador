@@ -90,8 +90,19 @@ Los prompts del modelo están en `cotizador-app/packages/functions/src/prompts.t
    node tools/run-pipeline-local.mjs --imagen foto-de-la-lista.png [--depurar] [--out resultado.json]
    ```
 
-7. Al terminar la sesión de trabajo: `pwsh infra/capacity.ps1 -Action Pause`.
-8. Las decisiones de diseño están en [`docs/decisiones.md`](docs/decisiones.md).
+7. Pruebas con listas sintéticas (segundo Lakehouse con un catálogo de prueba, sin tocar el real):
+
+   ```powershell
+   python samples/generate_synthetic_lists.py                     # genera samples/listas/ (texto, manuscrita, impresa, PDF con texto y PDF escaneado)
+   pwsh infra/workspace.ps1 -LakehouseName lh_catalogo_demo -StateKey demo
+   pwsh infra/upload-onelake.ps1 -StateKey demo -LocalPath samples/catalogo_sintetico.csv -RemotePath catalogo/catalogo.csv
+   pwsh infra/notebook.ps1 -StateKey demo -Name nb_carga_catalogo_demo -Run
+   node tools/evaluate-lists.mjs                                   # escribe docs/resultados.md
+   ```
+
+   El evaluador mide detección, cantidad, SKU y certeza contra `samples/listas/esperado.json`. Los resultados están en [`docs/resultados.md`](docs/resultados.md).
+8. Al terminar la sesión de trabajo: `pwsh infra/capacity.ps1 -Action Pause`.
+9. Las decisiones de diseño están en [`docs/decisiones.md`](docs/decisiones.md).
 
 ## Usar tu propio catálogo
 
@@ -123,7 +134,7 @@ Qué no se versiona y cómo se garantiza:
 - [x] Fase 2: Lakehouse y notebook de carga
 - [x] Fase 3: proyecto Rayfin y Function `procesarLista` (el contrato tipado `types.ts` se regenera con `npm run dev` en la fase 4)
 - [x] Fase 4: interfaz, datos de cotizaciones y despliegue
-- [ ] Fase 5: pruebas con listas sintéticas
+- [x] Fase 5: pruebas con listas sintéticas
 - [ ] Fase 6: guion de demo y publicación
 
 

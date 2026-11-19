@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  aMm, asumirAcabado, calcularObjetivo, completarAmbiguedad, expandirSinonimos, parseMedida, planBusqueda, unidadEspesor, usaDimensiones,
+  aMm, asumirAcabado, calcularObjetivo, completarAmbiguedad, expandirSinonimos, inferirTipo, parseMedida, planBusqueda, unidadEspesor, usaDimensiones,
 } from '../catalogo.js';
 import type { ContextoCatalogo, Intencion } from '../dominio.js';
 
@@ -155,6 +155,15 @@ test('los tubos sin acabado toman el de la lista solo si todos los que lo indica
 
   const unico = asumirAcabado([galv(1), sinAcabado]);
   assert.equal(unico[1]!.acabado, null);
+});
+
+test('se blindan los datos faltantes aunque el modelo olvide el tipo', () => {
+  const sinTipo: Intencion = { ...base, tipo: null, terminos: ['LAMINA', 'DUROCK'] };
+  const inferida = inferirTipo(sinTipo);
+  assert.equal(inferida.tipo, 'LAMINA');
+  assert.equal(completarAmbiguedad(inferida).ambiguo, 'No indica el espesor.');
+  assert.equal(inferirTipo({ ...base, terminos: ['DUROCK'] }).tipo, null);
+  assert.equal(inferirTipo({ ...base, tipo: 'TUBO', terminos: ['LAMINA'] }).tipo, 'TUBO');
 });
 
 test('se marca el dato indispensable que falta', () => {

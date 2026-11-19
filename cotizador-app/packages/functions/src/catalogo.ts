@@ -1,6 +1,6 @@
 import type { Candidato, CalibreMm, ContextoCatalogo, Intencion, ObjetivoMm, ProductoEncontrado, Sinonimo } from './dominio.js';
 import type { FilaSql, ParamSql, SqlCliente } from './clientes.js';
-import { ACABADOS } from './prompts.js';
+import { ACABADOS, TIPOS } from './prompts.js';
 
 const TIPOS_SECCION = new Set(['TUBO', 'PERFIL', 'PLATINA', 'ANGULAR']);
 const FAMILIAS_TIPO: Record<string, string[]> = {
@@ -53,6 +53,13 @@ export function calcularObjetivo(i: Intencion, calibres: CalibreMm[]): ObjetivoM
 export function usaDimensiones(i: Intencion): boolean {
   if (!i.tipo || !TIPOS_CON_DIMENSIONES.has(i.tipo)) return false;
   return i.dim_a !== null || i.espesor !== null || i.calibre !== null || i.grano !== null;
+}
+
+/** Si el modelo no definió el tipo pero uno de los términos es un tipo conocido (por ejemplo LAMINA), lo infiere. */
+export function inferirTipo(i: Intencion): Intencion {
+  if (i.tipo) return i;
+  const tipo = i.terminos.find((t) => (TIPOS as readonly string[]).includes(t));
+  return tipo ? { ...i, tipo } : i;
 }
 
 /** Si todos los tubos (o perfiles) de la lista que indican acabado coinciden, los que no lo indican toman ese acabado. */
@@ -404,4 +411,5 @@ export async function buscarPorTexto(sql: SqlCliente, consulta: string): Promise
     sku: String(f.sku), descripcion: String(f.descripcion), presentacion: texto(f.presentacion), marca: texto(f.marca), linea: String(f.linea),
   }));
 }
+
 

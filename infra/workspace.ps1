@@ -4,10 +4,12 @@
           Guarda los IDs en .local/state.json (ignorado por git).
 .EXAMPLE  pwsh infra/workspace.ps1
 #>
+param([string]$LakehouseName, [string]$StateKey)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/lib.ps1"
 [void](Assert-AzureCli)
 $c = Get-DemoConfig
+$lhNombre = if ($LakehouseName) { $LakehouseName } else { $c.fabric.lakehouseName }
 
 $cap = (Invoke-Fabric -Path '/capacities').value | Where-Object { $_.displayName -eq $c.fabric.capacityName }
 if (-not $cap) { throw "No se encontró la capacidad '$($c.fabric.capacityName)' (o no tienes permisos sobre ella)." }
@@ -22,13 +24,13 @@ if (-not $ws) {
   Invoke-Fabric -Method POST -Path "/workspaces/$($ws.id)/assignToCapacity" -Body @{ capacityId = $cap.id } | Out-Null
 }
 
-$lh = (Invoke-Fabric -Path "/workspaces/$($ws.id)/lakehouses").value | Where-Object { $_.displayName -eq $c.fabric.lakehouseName }
+$lh = (Invoke-Fabric -Path "/workspaces/$($ws.id)/lakehouses").value | Where-Object { $_.displayName -eq $lhNombre }
 if (-not $lh) {
-  Write-Host "Creando Lakehouse $($c.fabric.lakehouseName)"
+  Write-Host "Creando Lakehouse $lhNombre"
   $lh = Invoke-Fabric -Method POST -Path "/workspaces/$($ws.id)/lakehouses" -Body @{
-    displayName = $c.fabric.lakehouseName; creationPayload = @{ enableSchemas = $true } }
+    displayName = $lhNombre; creationPayload = @{ enableSchemas = $true } }
 }
-if (-not $lh.id) { $lh = (Invoke-Fabric -Path "/workspaces/$($ws.id)/lakehouses").value | Where-Object { $_.displayName -eq $c.fabric.lakehouseName } }
+if (-not $lh.id) { $lh = (Invoke-Fabric -Path "/workspaces/$($ws.id)/lakehouses").value | Where-Object { $_.displayName -eq $lhNombre } }
 
 Write-Host 'Esperando el SQL analytics endpoint'
 $deadline = (Get-Date).AddMinutes(10)
@@ -43,8 +45,9 @@ if ($st -ne 'Success') { throw "El SQL endpoint no quedó listo (estado: $st)." 
 Save-DemoState @{
   workspaceId   = $ws.id
   lakehouseId   = $lh.id
-  lakehouseName = $c.fabric.lakehouseName
+  lakehouseName = $lhNombre
   sqlServer     = $det.properties.sqlEndpointProperties.connectionString
   sqlEndpointId = $det.properties.sqlEndpointProperties.id
-}
+} -Key $StateKey
 Write-Host 'Listo. IDs guardados en .local/state.json'
+

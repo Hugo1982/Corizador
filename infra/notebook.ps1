@@ -7,6 +7,7 @@
 param(
   [string]$File = (Join-Path $PSScriptRoot '..' 'notebooks' 'nb_carga_catalogo.py'),
   [string]$Name = 'nb_carga_catalogo',
+  [string]$StateKey,
   [switch]$Run,
   [int]$TimeoutMin = 30
 )
@@ -14,9 +15,9 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/lib.ps1"
 [void](Assert-AzureCli)
 $c = Get-DemoConfig
-$s = Get-DemoState
+$s = Get-DemoState -Key $StateKey
 
-$src = (Get-Content $File -Raw -Encoding utf8).Replace('<lakehouse-id>', $s.lakehouseId).Replace('<lakehouse-name>', $c.fabric.lakehouseName).Replace('<workspace-id>', $s.workspaceId)
+$src = (Get-Content $File -Raw -Encoding utf8).Replace('<lakehouse-id>', $s.lakehouseId).Replace('<lakehouse-name>', $s.lakehouseName).Replace('<workspace-id>', $s.workspaceId)
 $src = $src -replace "`r`n", "`n"
 $definition = @{
   format = 'fabricGitSource'
@@ -32,7 +33,7 @@ if (-not $nb) {
   Write-Host "Actualizando notebook $Name"
   $null = Invoke-Fabric -Method POST -Path "/workspaces/$($s.workspaceId)/notebooks/$($nb.id)/updateDefinition" -Body @{ definition = $definition }
 }
-Save-DemoState @{ "notebook_$Name" = $nb.id }
+Save-DemoState @{ "notebook_$Name" = $nb.id } -Key $StateKey
 
 if ($Run) {
   Write-Host 'Ejecutando el notebook (la primera sesión de Spark tarda un par de minutos)'

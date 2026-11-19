@@ -78,3 +78,16 @@ La transcripción de referencia se hizo a mano; los modelos se llamaron con Micr
 - **Guardado atómico en la práctica:** se crea la cabecera, luego los renglones; si un renglón falla se borra la cabecera para no dejar una cotización a medias. Cada SKU se valida contra el catálogo antes de guardar.
 - **Límite conocido:** el cliente de datos de Rayfin también permite escribir con la identidad del usuario, así que un usuario técnico podría crear un registro propio con otro alias. Es información de demostración; en producción se restringe la escritura a la Function.
 - **Entorno de desarrollo:** `npm run dev` crea el backend de la app en el workspace elegido con `RAYFIN_WORKSPACE_ID`, aplica el esquema de datos y regenera `types.ts`. Con Node 26 las dependencias avisan; se usa Node 24.
+
+
+## 005. Pruebas con listas sintéticas y un segundo Lakehouse
+
+**Decisión:** las pruebas de calidad usan un catálogo sintético en un segundo Lakehouse (`lh_catalogo_demo`) del mismo workspace. El catálogo real no se toca ni se publica, y la evaluación es reproducible por cualquiera que clone el repositorio.
+
+- **Listas de prueba** (`samples/listas/`): texto pegado, foto manuscrita, foto impresa, PDF con texto y PDF escaneado, con el resultado esperado en `esperado.json`. Incluyen renglones con medida o calibre inexistente para comprobar que se proponga el SKU más próximo y quede marcado.
+- **Evaluador** (`tools/evaluate-lists.mjs`): ejecuta el mismo pipeline que la Function y mide detección, cantidad, SKU, certeza Alta y renglones aproximados marcados. Resultado en `docs/resultados.md`: 44 de 44 renglones detectados, con cantidad y SKU correctos, estable en dos corridas.
+- **PDF en el navegador:** el PDF con texto (10 renglones) y el escaneado (8 renglones) dieron 18 de 18 cantidades y SKUs correctos, en 21 a 26 s.
+- **Mejora que salió de las pruebas:** "calibre 22" se resolvía al #20 por orden de aparición. Ahora cada candidato lleva `calibre_mm` y `dif_calibre_mm`, y la regla es que en calibres gana la menor diferencia; `inferirTipo` completa el tipo cuando el modelo lo deja vacío.
+- **Regresión con la nota manuscrita real:** 19 SKUs propuestos, 4 Alta, 12 Media y 3 Baja.
+- **Límite:** los modelos no son deterministas; una nueva corrida puede variar unos puntos. El evaluador sirve para detectar regresiones, no para garantizar un porcentaje fijo.
+- **Host local de Functions:** `npm run dev` puede tardar unos 2.5 minutos en abrir el puerto 7071 la primera vez; no está colgado.
