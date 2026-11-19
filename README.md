@@ -68,16 +68,27 @@ tools/        Escáner de datos sensibles y activación de hooks
    ```powershell
    pwsh infra/capacity.ps1 -Action Resume   # reanuda la capacidad de Fabric (tiene costo mientras está activa)
    pwsh infra/foundry.ps1                   # grupo de recursos, Foundry, modelos y permiso sin llaves
-   pwsh infra/capacity.ps1 -Action Pause    # al terminar la sesión de trabajo
+   pwsh infra/workspace.ps1                 # workspace y Lakehouse (guarda los IDs en .local/state.json)
    ```
 
-5. Sigue `docs/` a medida que se publiquen las fases. Las decisiones de diseño están en [`docs/decisiones.md`](docs/decisiones.md).
+5. Carga el catálogo (el sintético o el tuyo; el real nunca se sube a git):
+
+   ```powershell
+   python samples/generate_synthetic_catalog.py        # genera samples/catalogo_sintetico.csv
+   pwsh infra/upload-onelake.ps1 -LocalPath samples/catalogo_sintetico.csv -RemotePath catalogo/catalogo.csv
+   pwsh infra/notebook.ps1 -Run                        # despliega y ejecuta el notebook de carga
+   python infra/sql.py "SELECT COUNT(*) FROM dbo.dim_producto"
+   ```
+
+6. Al terminar la sesión de trabajo: `pwsh infra/capacity.ps1 -Action Pause`.
+7. Las decisiones de diseño están en [`docs/decisiones.md`](docs/decisiones.md).
 
 ## Usar tu propio catálogo
 
 El catálogo real nunca se sube al repositorio. El notebook de carga acepta cualquier CSV con las columnas
 `Departamento`, `Línea`, `Sublínea`, `Producto`, `Descripción Producto`, `Present.`, `Marca` y `Detalle`
-(delimitado por `;` y codificación Latin-1) y lo convierte a las tablas que usa la app.
+(delimitado por `;` y codificación Latin-1, con o sin una fila vacía antes del encabezado) y lo convierte a las tablas que usa la app.
+Con `samples/generate_synthetic_catalog.py` puedes generar un catálogo de prueba con ese formato.
 
 ## Seguridad del repositorio
 
@@ -99,7 +110,7 @@ Qué no se versiona y cómo se garantiza:
 
 - [x] Fase 0: repositorio, escáner y hooks
 - [x] Fase 1: Foundry, modelos y permisos
-- [ ] Fase 2: Lakehouse y notebook de carga
+- [x] Fase 2: Lakehouse y notebook de carga
 - [ ] Fase 3: proyecto Rayfin y Function `procesarLista`
 - [ ] Fase 4: interfaz y despliegue
 - [ ] Fase 5: pruebas con listas sintéticas
